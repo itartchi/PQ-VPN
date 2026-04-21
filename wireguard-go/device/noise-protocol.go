@@ -61,13 +61,13 @@ const (
 )
 
 const (
-	MessageInitiationSize      = 148                                           // size of handshake initiation message
-	MessageResponseSize        = 92                                            // size of response message
+	PQCMessageInitiationSize   = 4 + 4 + KyberPublicKeySize + KyberPublicKeySize + KyberCiphertextSize + tai64n.TimestampSize + poly1305.TagSize + blake2s.Size128*2
+	PQCMessageResponseSize     = 4 + 4 + 4 + KyberCiphertextSize + poly1305.TagSize + blake2s.Size128*2
 	MessageCookieReplySize     = 64                                            // size of cookie reply message
 	MessageTransportHeaderSize = 16                                            // size of data preceding content in transport message
 	MessageTransportSize       = MessageTransportHeaderSize + poly1305.TagSize // size of empty transport
 	MessageKeepaliveSize       = MessageTransportSize                          // size of keepalive
-	MessageHandshakeSize       = MessageInitiationSize                         // size of largest handshake related message
+	MessageHandshakeSize       = PQCMessageInitiationSize                      // size of largest handshake related message
 )
 
 const (
@@ -82,24 +82,25 @@ const (
  *
  */
 
-type MessageInitiation struct {
-	Type      uint32
-	Sender    uint32
-	Ephemeral NoisePublicKey
-	Static    [NoisePublicKeySize + poly1305.TagSize]byte
-	Timestamp [tai64n.TimestampSize + poly1305.TagSize]byte
-	MAC1      [blake2s.Size128]byte
-	MAC2      [blake2s.Size128]byte
+type PQCMessageInitiation struct {
+	Type         uint32
+	Sender       uint32
+	StaticPub    KyberPublicKeyBytes
+	EphemeralPub KyberPublicKeyBytes
+	Ciphertext1  [KyberCiphertextSize]byte
+	Timestamp    [tai64n.TimestampSize + poly1305.TagSize]byte
+	MAC1         [blake2s.Size128]byte
+	MAC2         [blake2s.Size128]byte
 }
 
-type MessageResponse struct {
-	Type      uint32
-	Sender    uint32
-	Receiver  uint32
-	Ephemeral NoisePublicKey
-	Empty     [poly1305.TagSize]byte
-	MAC1      [blake2s.Size128]byte
-	MAC2      [blake2s.Size128]byte
+type PQCMessageResponse struct {
+	Type        uint32
+	Sender      uint32
+	Receiver    uint32
+	Ciphertext2 [KyberCiphertextSize]byte
+	Empty       [poly1305.TagSize]byte
+	MAC1        [blake2s.Size128]byte
+	MAC2        [blake2s.Size128]byte
 }
 
 type MessageTransport struct {
@@ -118,67 +119,91 @@ type MessageCookieReply struct {
 
 var errMessageLengthMismatch = errors.New("message length mismatch")
 
-func (msg *MessageInitiation) unmarshal(b []byte) error {
-	if len(b) != MessageInitiationSize {
+func (msg *PQCMessageInitiation) unmarshal(b []byte) error {
+	if len(b) != PQCMessageInitiationSize {
 		return errMessageLengthMismatch
 	}
-
-	msg.Type = binary.LittleEndian.Uint32(b)
-	msg.Sender = binary.LittleEndian.Uint32(b[4:])
-	copy(msg.Ephemeral[:], b[8:])
-	copy(msg.Static[:], b[8+len(msg.Ephemeral):])
-	copy(msg.Timestamp[:], b[8+len(msg.Ephemeral)+len(msg.Static):])
-	copy(msg.MAC1[:], b[8+len(msg.Ephemeral)+len(msg.Static)+len(msg.Timestamp):])
-	copy(msg.MAC2[:], b[8+len(msg.Ephemeral)+len(msg.Static)+len(msg.Timestamp)+len(msg.MAC1):])
-
+	off := 0
+	msg.Type = binary.LittleEndian.Uint32(b[off:])
+	off += 4
+	msg.Sender = binary.LittleEndian.Uint32(b[off:])
+	off += 4
+	copy(msg.StaticPub[:], b[off:])
+	off += KyberPublicKeySize
+	copy(msg.EphemeralPub[:], b[off:])
+	off += KyberPublicKeySize
+	copy(msg.Ciphertext1[:], b[off:])
+	off += KyberCiphertextSize
+	copy(msg.Timestamp[:], b[off:])
+	off += len(msg.Timestamp)
+	copy(msg.MAC1[:], b[off:])
+	off += blake2s.Size128
+	copy(msg.MAC2[:], b[off:])
 	return nil
 }
 
-func (msg *MessageInitiation) marshal(b []byte) error {
-	if len(b) != MessageInitiationSize {
+func (msg *PQCMessageInitiation) marshal(b []byte) error {
+	if len(b) != PQCMessageInitiationSize {
 		return errMessageLengthMismatch
 	}
-
-	binary.LittleEndian.PutUint32(b, msg.Type)
-	binary.LittleEndian.PutUint32(b[4:], msg.Sender)
-	copy(b[8:], msg.Ephemeral[:])
-	copy(b[8+len(msg.Ephemeral):], msg.Static[:])
-	copy(b[8+len(msg.Ephemeral)+len(msg.Static):], msg.Timestamp[:])
-	copy(b[8+len(msg.Ephemeral)+len(msg.Static)+len(msg.Timestamp):], msg.MAC1[:])
-	copy(b[8+len(msg.Ephemeral)+len(msg.Static)+len(msg.Timestamp)+len(msg.MAC1):], msg.MAC2[:])
-
+	off := 0
+	binary.LittleEndian.PutUint32(b[off:], msg.Type)
+	off += 4
+	binary.LittleEndian.PutUint32(b[off:], msg.Sender)
+	off += 4
+	copy(b[off:], msg.StaticPub[:])
+	off += KyberPublicKeySize
+	copy(b[off:], msg.EphemeralPub[:])
+	off += KyberPublicKeySize
+	copy(b[off:], msg.Ciphertext1[:])
+	off += KyberCiphertextSize
+	copy(b[off:], msg.Timestamp[:])
+	off += len(msg.Timestamp)
+	copy(b[off:], msg.MAC1[:])
+	off += blake2s.Size128
+	copy(b[off:], msg.MAC2[:])
 	return nil
 }
 
-func (msg *MessageResponse) unmarshal(b []byte) error {
-	if len(b) != MessageResponseSize {
+func (msg *PQCMessageResponse) unmarshal(b []byte) error {
+	if len(b) != PQCMessageResponseSize {
 		return errMessageLengthMismatch
 	}
-
-	msg.Type = binary.LittleEndian.Uint32(b)
-	msg.Sender = binary.LittleEndian.Uint32(b[4:])
-	msg.Receiver = binary.LittleEndian.Uint32(b[8:])
-	copy(msg.Ephemeral[:], b[12:])
-	copy(msg.Empty[:], b[12+len(msg.Ephemeral):])
-	copy(msg.MAC1[:], b[12+len(msg.Ephemeral)+len(msg.Empty):])
-	copy(msg.MAC2[:], b[12+len(msg.Ephemeral)+len(msg.Empty)+len(msg.MAC1):])
-
+	off := 0
+	msg.Type = binary.LittleEndian.Uint32(b[off:])
+	off += 4
+	msg.Sender = binary.LittleEndian.Uint32(b[off:])
+	off += 4
+	msg.Receiver = binary.LittleEndian.Uint32(b[off:])
+	off += 4
+	copy(msg.Ciphertext2[:], b[off:])
+	off += KyberCiphertextSize
+	copy(msg.Empty[:], b[off:])
+	off += len(msg.Empty)
+	copy(msg.MAC1[:], b[off:])
+	off += blake2s.Size128
+	copy(msg.MAC2[:], b[off:])
 	return nil
 }
 
-func (msg *MessageResponse) marshal(b []byte) error {
-	if len(b) != MessageResponseSize {
+func (msg *PQCMessageResponse) marshal(b []byte) error {
+	if len(b) != PQCMessageResponseSize {
 		return errMessageLengthMismatch
 	}
-
-	binary.LittleEndian.PutUint32(b, msg.Type)
-	binary.LittleEndian.PutUint32(b[4:], msg.Sender)
-	binary.LittleEndian.PutUint32(b[8:], msg.Receiver)
-	copy(b[12:], msg.Ephemeral[:])
-	copy(b[12+len(msg.Ephemeral):], msg.Empty[:])
-	copy(b[12+len(msg.Ephemeral)+len(msg.Empty):], msg.MAC1[:])
-	copy(b[12+len(msg.Ephemeral)+len(msg.Empty)+len(msg.MAC1):], msg.MAC2[:])
-
+	off := 0
+	binary.LittleEndian.PutUint32(b[off:], msg.Type)
+	off += 4
+	binary.LittleEndian.PutUint32(b[off:], msg.Sender)
+	off += 4
+	binary.LittleEndian.PutUint32(b[off:], msg.Receiver)
+	off += 4
+	copy(b[off:], msg.Ciphertext2[:])
+	off += KyberCiphertextSize
+	copy(b[off:], msg.Empty[:])
+	off += len(msg.Empty)
+	copy(b[off:], msg.MAC1[:])
+	off += blake2s.Size128
+	copy(b[off:], msg.MAC2[:])
 	return nil
 }
 
@@ -211,15 +236,17 @@ func (msg *MessageCookieReply) marshal(b []byte) error {
 type Handshake struct {
 	state                     handshakeState
 	mutex                     sync.RWMutex
-	hash                      [blake2s.Size]byte       // hash value
-	chainKey                  [blake2s.Size]byte       // chain key
-	presharedKey              NoisePresharedKey        // psk
-	localEphemeral            NoisePrivateKey          // ephemeral secret key
-	localIndex                uint32                   // used to clear hash-table
-	remoteIndex               uint32                   // index for sending
-	remoteStatic              NoisePublicKey           // long term key
-	remoteEphemeral           NoisePublicKey           // ephemeral public key
-	precomputedStaticStatic   [NoisePublicKeySize]byte // precomputed shared secret
+	hash                      [blake2s.Size]byte
+	chainKey                  [blake2s.Size]byte
+	presharedKey              NoisePresharedKey
+	localEphemeralPub         KyberPublicKeyBytes
+	localEphemeralPriv        KyberPrivateKeyBytes
+	remoteStaticKyberPub      KyberPublicKeyBytes
+	remoteEphemeralKyberPub   KyberPublicKeyBytes
+	ss1                       PQSharedSecret
+	ss2                       PQSharedSecret
+	localIndex                uint32
+	remoteIndex               uint32
 	lastTimestamp             tai64n.Timestamp
 	lastInitiationConsumption time.Time
 	lastSentHandshake         time.Time
@@ -244,8 +271,11 @@ func mixHash(dst, h *[blake2s.Size]byte, data []byte) {
 }
 
 func (h *Handshake) Clear() {
-	setZero(h.localEphemeral[:])
-	setZero(h.remoteEphemeral[:])
+	setZero(h.localEphemeralPriv[:])
+	setZero(h.localEphemeralPub[:])
+	setZero(h.remoteEphemeralKyberPub[:])
+	setZero(h.ss1[:])
+	setZero(h.ss2[:])
 	setZero(h.chainKey[:])
 	setZero(h.hash[:])
 	h.localIndex = 0
@@ -267,7 +297,7 @@ func init() {
 	mixHash(&InitialHash, &InitialChainKey, []byte(WGIdentifier))
 }
 
-func (device *Device) CreateMessageInitiation(peer *Peer) (*MessageInitiation, error) {
+func (device *Device) CreatePQCInitiation(peer *Peer) (*PQCMessageInitiation, error) {
 	device.staticIdentity.RLock()
 	defer device.staticIdentity.RUnlock()
 
@@ -275,69 +305,46 @@ func (device *Device) CreateMessageInitiation(peer *Peer) (*MessageInitiation, e
 	handshake.mutex.Lock()
 	defer handshake.mutex.Unlock()
 
-	// create ephemeral key
-	var err error
 	handshake.hash = InitialHash
 	handshake.chainKey = InitialChainKey
-	handshake.localEphemeral, err = newPrivateKey()
+	var err error
+	handshake.localEphemeralPub, handshake.localEphemeralPriv, err = GenerateKyberKeypair()
 	if err != nil {
 		return nil, err
 	}
-
-	handshake.mixHash(handshake.remoteStatic[:])
-
-	msg := MessageInitiation{
-		Type:      MessageInitiationType,
-		Ephemeral: handshake.localEphemeral.publicKey(),
+	handshake.mixHash(handshake.remoteStaticKyberPub[:])
+	msg := PQCMessageInitiation{
+		Type:         MessageInitiationType,
+		StaticPub:    device.staticIdentity.kyberPub,
+		EphemeralPub: handshake.localEphemeralPub,
 	}
-
-	handshake.mixKey(msg.Ephemeral[:])
-	handshake.mixHash(msg.Ephemeral[:])
-
-	// Derive shared secret from ECDH Private Key
-	ss, err := handshake.localEphemeral.sharedSecret(handshake.remoteStatic)
+	handshake.mixHash(msg.StaticPub[:])
+	handshake.mixHash(handshake.localEphemeralPub[:])
+	handshake.mixKey(handshake.localEphemeralPub[:])
+	ct1, ss1, err := KyberEncapsulate(&handshake.remoteStaticKyberPub)
 	if err != nil {
 		return nil, err
 	}
+	handshake.ss1 = ss1
+	handshake.mixHash(ct1[:])
+	handshake.mixKey(ss1[:])
+	msg.Ciphertext1 = ct1
 	var key [chacha20poly1305.KeySize]byte
-	KDF2(
-		&handshake.chainKey,
-		&key,
-		handshake.chainKey[:],
-		ss[:],
-	)
+	KDF2(&handshake.chainKey, &key, handshake.chainKey[:], nil)
 	aead, _ := chacha20poly1305.New(key[:])
-	aead.Seal(msg.Static[:0], ZeroNonce[:], device.staticIdentity.publicKey[:], handshake.hash[:])
-	handshake.mixHash(msg.Static[:])
-
-	// encrypt timestamp
-	if isZero(handshake.precomputedStaticStatic[:]) {
-		return nil, errInvalidPublicKey
-	}
-	KDF2(
-		&handshake.chainKey,
-		&key,
-		handshake.chainKey[:],
-		handshake.precomputedStaticStatic[:],
-	)
 	timestamp := tai64n.Now()
-	aead, _ = chacha20poly1305.New(key[:])
 	aead.Seal(msg.Timestamp[:0], ZeroNonce[:], timestamp[:], handshake.hash[:])
-
-	// assign index
-	device.indexTable.Delete(handshake.localIndex)
 	msg.Sender, err = device.indexTable.NewIndexForHandshake(peer, handshake)
 	if err != nil {
 		return nil, err
 	}
 	handshake.localIndex = msg.Sender
-
 	handshake.mixHash(msg.Timestamp[:])
 	handshake.state = handshakeInitiationCreated
 	return &msg, nil
 }
 
-func (device *Device) ConsumeMessageInitiation(msg *MessageInitiation) *Peer {
+func (device *Device) ConsumePQCInitiation(msg *PQCMessageInitiation) *Peer {
 	var (
 		hash     [blake2s.Size]byte
 		chainKey [blake2s.Size]byte
@@ -350,57 +357,34 @@ func (device *Device) ConsumeMessageInitiation(msg *MessageInitiation) *Peer {
 	device.staticIdentity.RLock()
 	defer device.staticIdentity.RUnlock()
 
-	mixHash(&hash, &InitialHash, device.staticIdentity.publicKey[:])
-	mixHash(&hash, &hash, msg.Ephemeral[:])
-	mixKey(&chainKey, &InitialChainKey, msg.Ephemeral[:])
-
-	// decrypt static key
-	var peerPK NoisePublicKey
+	mixHash(&hash, &InitialHash, device.staticIdentity.kyberPub[:])
+	mixHash(&hash, &hash, msg.StaticPub[:])
+	mixHash(&hash, &hash, msg.EphemeralPub[:])
+	mixKey(&chainKey, &InitialChainKey, msg.EphemeralPub[:])
 	var key [chacha20poly1305.KeySize]byte
-	ss, err := device.staticIdentity.privateKey.sharedSecret(msg.Ephemeral)
+	ss1, err := KyberDecapsulate(&device.staticIdentity.kyberPriv, &msg.Ciphertext1)
 	if err != nil {
 		return nil
 	}
-	KDF2(&chainKey, &key, chainKey[:], ss[:])
+	mixHash(&hash, &hash, msg.Ciphertext1[:])
+	mixKey(&chainKey, &chainKey, ss1[:])
+
+	KDF2(&chainKey, &key, chainKey[:], nil)
 	aead, _ := chacha20poly1305.New(key[:])
-	_, err = aead.Open(peerPK[:0], ZeroNonce[:], msg.Static[:], hash[:])
+	var timestamp tai64n.Timestamp
+	_, err = aead.Open(timestamp[:0], ZeroNonce[:], msg.Timestamp[:], hash[:])
 	if err != nil {
 		return nil
 	}
-	mixHash(&hash, &hash, msg.Static[:])
-
-	// lookup peer
-
-	peer := device.LookupPeer(peerPK)
+	mixHash(&hash, &hash, msg.Timestamp[:])
+	peer := device.LookupPeer(msg.StaticPub)
 	if peer == nil || !peer.isRunning.Load() {
 		return nil
 	}
 
 	handshake := &peer.handshake
 
-	// verify identity
-
-	var timestamp tai64n.Timestamp
-
 	handshake.mutex.RLock()
-
-	if isZero(handshake.precomputedStaticStatic[:]) {
-		handshake.mutex.RUnlock()
-		return nil
-	}
-	KDF2(
-		&chainKey,
-		&key,
-		chainKey[:],
-		handshake.precomputedStaticStatic[:],
-	)
-	aead, _ = chacha20poly1305.New(key[:])
-	_, err = aead.Open(timestamp[:0], ZeroNonce[:], msg.Timestamp[:], hash[:])
-	if err != nil {
-		handshake.mutex.RUnlock()
-		return nil
-	}
-	mixHash(&hash, &hash, msg.Timestamp[:])
 
 	// protect against replay & flood
 
@@ -408,11 +392,11 @@ func (device *Device) ConsumeMessageInitiation(msg *MessageInitiation) *Peer {
 	flood := time.Since(handshake.lastInitiationConsumption) <= HandshakeInitationRate
 	handshake.mutex.RUnlock()
 	if replay {
-		device.log.Verbosef("%v - ConsumeMessageInitiation: handshake replay @ %v", peer, timestamp)
+		device.log.Verbosef("%v - ConsumePQCInitiation: handshake replay @ %v", peer, timestamp)
 		return nil
 	}
 	if flood {
-		device.log.Verbosef("%v - ConsumeMessageInitiation: handshake flood", peer)
+		device.log.Verbosef("%v - ConsumePQCInitiation: handshake flood", peer)
 		return nil
 	}
 
@@ -423,7 +407,8 @@ func (device *Device) ConsumeMessageInitiation(msg *MessageInitiation) *Peer {
 	handshake.hash = hash
 	handshake.chainKey = chainKey
 	handshake.remoteIndex = msg.Sender
-	handshake.remoteEphemeral = msg.Ephemeral
+	handshake.remoteEphemeralKyberPub = msg.EphemeralPub
+	handshake.ss1 = ss1
 	if timestamp.After(handshake.lastTimestamp) {
 		handshake.lastTimestamp = timestamp
 	}
@@ -435,13 +420,14 @@ func (device *Device) ConsumeMessageInitiation(msg *MessageInitiation) *Peer {
 
 	handshake.mutex.Unlock()
 
+	setZero(ss1[:])
 	setZero(hash[:])
 	setZero(chainKey[:])
 
 	return peer
 }
 
-func (device *Device) CreateMessageResponse(peer *Peer) (*MessageResponse, error) {
+func (device *Device) CreatePQCResponse(peer *Peer) (*PQCMessageResponse, error) {
 	handshake := &peer.handshake
 	handshake.mutex.Lock()
 	defer handshake.mutex.Unlock()
@@ -459,31 +445,19 @@ func (device *Device) CreateMessageResponse(peer *Peer) (*MessageResponse, error
 		return nil, err
 	}
 
-	var msg MessageResponse
+	var msg PQCMessageResponse
 	msg.Type = MessageResponseType
 	msg.Sender = handshake.localIndex
 	msg.Receiver = handshake.remoteIndex
 
-	// create ephemeral key
-
-	handshake.localEphemeral, err = newPrivateKey()
+	ct2, ss2, err := KyberEncapsulate(&handshake.remoteEphemeralKyberPub)
 	if err != nil {
 		return nil, err
 	}
-	msg.Ephemeral = handshake.localEphemeral.publicKey()
-	handshake.mixHash(msg.Ephemeral[:])
-	handshake.mixKey(msg.Ephemeral[:])
-
-	ss, err := handshake.localEphemeral.sharedSecret(handshake.remoteEphemeral)
-	if err != nil {
-		return nil, err
-	}
-	handshake.mixKey(ss[:])
-	ss, err = handshake.localEphemeral.sharedSecret(handshake.remoteStatic)
-	if err != nil {
-		return nil, err
-	}
-	handshake.mixKey(ss[:])
+	msg.Ciphertext2 = ct2
+	handshake.ss2 = ss2
+	handshake.mixHash(ct2[:])
+	handshake.mixKey(ss2[:])
 
 	// add preshared key
 
@@ -505,11 +479,12 @@ func (device *Device) CreateMessageResponse(peer *Peer) (*MessageResponse, error
 	handshake.mixHash(msg.Empty[:])
 
 	handshake.state = handshakeResponseCreated
+	setZero(ss2[:])
 
 	return &msg, nil
 }
 
-func (device *Device) ConsumeMessageResponse(msg *MessageResponse) *Peer {
+func (device *Device) ConsumePQCResponse(msg *PQCMessageResponse) *Peer {
 	if msg.Type != MessageResponseType {
 		return nil
 	}
@@ -542,24 +517,15 @@ func (device *Device) ConsumeMessageResponse(msg *MessageResponse) *Peer {
 		device.staticIdentity.RLock()
 		defer device.staticIdentity.RUnlock()
 
-		// finish 3-way DH
-
-		mixHash(&hash, &handshake.hash, msg.Ephemeral[:])
-		mixKey(&chainKey, &handshake.chainKey, msg.Ephemeral[:])
-
-		ss, err := handshake.localEphemeral.sharedSecret(msg.Ephemeral)
+		ss2, err := KyberDecapsulate(&handshake.localEphemeralPriv, &msg.Ciphertext2)
 		if err != nil {
 			return false
 		}
-		mixKey(&chainKey, &chainKey, ss[:])
-		setZero(ss[:])
-
-		ss, err = device.staticIdentity.privateKey.sharedSecret(msg.Ephemeral)
-		if err != nil {
-			return false
-		}
-		mixKey(&chainKey, &chainKey, ss[:])
-		setZero(ss[:])
+		mixHash(&hash, &handshake.hash, msg.Ciphertext2[:])
+		chainKey = handshake.chainKey
+		mixKey(&chainKey, &chainKey, ss2[:])
+		handshake.ss2 = ss2
+		setZero(ss2[:])
 
 		// add preshared key (psk)
 
@@ -645,7 +611,10 @@ func (peer *Peer) BeginSymmetricSession() error {
 
 	setZero(handshake.chainKey[:])
 	setZero(handshake.hash[:]) // Doesn't necessarily need to be zeroed. Could be used for something interesting down the line.
-	setZero(handshake.localEphemeral[:])
+	setZero(handshake.localEphemeralPriv[:])
+	setZero(handshake.localEphemeralPub[:])
+	setZero(handshake.ss1[:])
+	setZero(handshake.ss2[:])
 	peer.handshake.state = handshakeZeroed
 
 	// create AEAD instances

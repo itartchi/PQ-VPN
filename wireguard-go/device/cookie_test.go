@@ -23,8 +23,8 @@ func TestCookieMAC1(t *testing.T) {
 	}
 	pk := sk.publicKey()
 
-	generator.Init(pk)
-	checker.Init(pk)
+	generator.Init(pk[:])
+	checker.Init(pk[:])
 
 	// check mac1
 
