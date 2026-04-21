@@ -6,6 +6,7 @@ import (
 	"hash"
 
 	"github.com/cloudflare/circl/kem/kyber/kyber768"
+	"github.com/cloudflare/circl/sign/dilithium/mode2"
 	"golang.org/x/crypto/blake2s"
 	"golang.org/x/crypto/chacha20poly1305"
 )
@@ -133,4 +134,35 @@ func DeriveSessionKeys(chainKey *[blake2s.Size]byte, ss1, ss2 *PQSharedSecret) (
 	defer setZero(combined[:])
 	KDF2(&send, &recv, chainKey[:], combined[:])
 	return
+}
+
+func GenerateDilithiumKeypair() (DilithiumPublicKeyBytes, DilithiumPrivateKeyBytes, error) {
+	var pubBytes DilithiumPublicKeyBytes
+	var privBytes DilithiumPrivateKeyBytes
+
+	pub, priv, err := mode2.GenerateKey(nil)
+	if err != nil {
+		return pubBytes, privBytes, err
+	}
+	copy(pubBytes[:], pub.Bytes())
+	copy(privBytes[:], priv.Bytes())
+	return pubBytes, privBytes, nil
+}
+
+func DilithiumSign(privkey *DilithiumPrivateKeyBytes, msg []byte) (DilithiumSignatureBytes, error) {
+	var sig DilithiumSignatureBytes
+	var priv mode2.PrivateKey
+	if err := priv.UnmarshalBinary(privkey[:]); err != nil {
+		return sig, err
+	}
+	mode2.SignTo(&priv, msg, sig[:])
+	return sig, nil
+}
+
+func DilithiumVerify(pubkey *DilithiumPublicKeyBytes, msg []byte, sig *DilithiumSignatureBytes) bool {
+	var pub mode2.PublicKey
+	if err := pub.UnmarshalBinary(pubkey[:]); err != nil {
+		return false
+	}
+	return mode2.Verify(&pub, msg, sig[:])
 }

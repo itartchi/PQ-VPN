@@ -90,7 +90,7 @@ func (device *Device) NewPeer(pk KyberPublicKeyBytes) (*Peer, error) {
 		return nil, errors.New("adding existing peer")
 	}
 
-	// pre-compute DH
+	// initialize remote PQC static key for handshake state
 	handshake := &peer.handshake
 	handshake.mutex.Lock()
 	handshake.remoteStaticKyberPub = pk
@@ -146,7 +146,7 @@ func (peer *Peer) SendBuffers(buffers [][]byte) error {
 func (peer *Peer) String() string {
 	// The awful goo that follows is identical to:
 	//
-	//   base64Key := base64.StdEncoding.EncodeToString(peer.handshake.remoteStatic[:])
+	//   base64Key := base64.StdEncoding.EncodeToString(peer.handshake.remoteStaticKyberPub[:])
 	//   abbreviatedKey := base64Key[0:4] + "…" + base64Key[39:43]
 	//   return fmt.Sprintf("peer(%s)", abbreviatedKey)
 	//

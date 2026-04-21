@@ -64,7 +64,7 @@ func (key *KyberPrivateKeyBytes) FromMaybeZeroHex(src string) error {
     if err := loadExactHex(key[:], src); err != nil {
         return err
     }
-    // no clamping needed for Kyber unlike Curve25519
+    // no clamping step is required for Kyber keys
     return nil
 }
 

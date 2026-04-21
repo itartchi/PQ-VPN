@@ -61,7 +61,7 @@ const (
 )
 
 const (
-	PQCMessageInitiationSize   = 4 + 4 + KyberPublicKeySize + KyberPublicKeySize + KyberCiphertextSize + tai64n.TimestampSize + poly1305.TagSize + blake2s.Size128*2
+	PQCMessageInitiationSize   = 4 + 4 + KyberPublicKeySize + KyberPublicKeySize + KyberCiphertextSize + tai64n.TimestampSize + poly1305.TagSize + DilithiumSignatureSize + blake2s.Size128*2
 	PQCMessageResponseSize     = 4 + 4 + 4 + KyberCiphertextSize + poly1305.TagSize + blake2s.Size128*2
 	MessageCookieReplySize     = 64                                            // size of cookie reply message
 	MessageTransportHeaderSize = 16                                            // size of data preceding content in transport message
@@ -89,6 +89,7 @@ type PQCMessageInitiation struct {
 	EphemeralPub KyberPublicKeyBytes
 	Ciphertext1  [KyberCiphertextSize]byte
 	Timestamp    [tai64n.TimestampSize + poly1305.TagSize]byte
+	Signature    DilithiumSignatureBytes
 	MAC1         [blake2s.Size128]byte
 	MAC2         [blake2s.Size128]byte
 }
@@ -136,6 +137,8 @@ func (msg *PQCMessageInitiation) unmarshal(b []byte) error {
 	off += KyberCiphertextSize
 	copy(msg.Timestamp[:], b[off:])
 	off += len(msg.Timestamp)
+	copy(msg.Signature[:], b[off:])
+	off += DilithiumSignatureSize
 	copy(msg.MAC1[:], b[off:])
 	off += blake2s.Size128
 	copy(msg.MAC2[:], b[off:])
@@ -159,6 +162,8 @@ func (msg *PQCMessageInitiation) marshal(b []byte) error {
 	off += KyberCiphertextSize
 	copy(b[off:], msg.Timestamp[:])
 	off += len(msg.Timestamp)
+	copy(b[off:], msg.Signature[:])
+	off += DilithiumSignatureSize
 	copy(b[off:], msg.MAC1[:])
 	off += blake2s.Size128
 	copy(b[off:], msg.MAC2[:])
@@ -242,6 +247,7 @@ type Handshake struct {
 	localEphemeralPub         KyberPublicKeyBytes
 	localEphemeralPriv        KyberPrivateKeyBytes
 	remoteStaticKyberPub      KyberPublicKeyBytes
+	remoteStaticDilithiumPub  DilithiumPublicKeyBytes
 	remoteEphemeralKyberPub   KyberPublicKeyBytes
 	ss1                       PQSharedSecret
 	ss2                       PQSharedSecret
@@ -274,6 +280,7 @@ func (h *Handshake) Clear() {
 	setZero(h.localEphemeralPriv[:])
 	setZero(h.localEphemeralPub[:])
 	setZero(h.remoteEphemeralKyberPub[:])
+	setZero(h.remoteStaticDilithiumPub[:])
 	setZero(h.ss1[:])
 	setZero(h.ss2[:])
 	setZero(h.chainKey[:])
@@ -340,6 +347,11 @@ func (device *Device) CreatePQCInitiation(peer *Peer) (*PQCMessageInitiation, er
 	}
 	handshake.localIndex = msg.Sender
 	handshake.mixHash(msg.Timestamp[:])
+	msg.Signature, err = DilithiumSign(&device.staticIdentity.dilithiumPriv, handshake.hash[:])
+	if err != nil {
+		return nil, err
+	}
+	handshake.mixHash(msg.Signature[:])
 	handshake.state = handshakeInitiationCreated
 	return &msg, nil
 }
@@ -383,6 +395,13 @@ func (device *Device) ConsumePQCInitiation(msg *PQCMessageInitiation) *Peer {
 	}
 
 	handshake := &peer.handshake
+	if handshake.remoteStaticDilithiumPub.IsZero() {
+		return nil
+	}
+	if !DilithiumVerify(&handshake.remoteStaticDilithiumPub, hash[:], &msg.Signature) {
+		return nil
+	}
+	mixHash(&hash, &hash, msg.Signature[:])
 
 	handshake.mutex.RLock()
 

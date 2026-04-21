@@ -1,9 +1,9 @@
 # PQC Handshake Implementation Plan
 
-## WireGuard-Go → ML-KEM-768 (Kyber)
+## WireGuard-Go → ML-KEM-768 (Kyber) + Dilithium2
 
 > **Target files:** `noise_protocol.go`, `pqc_types.go`, `pqc_helpers.go`  
-> **Dependencies:** `github.com/cloudflare/circl/kem/kyber/kyber768`  
+> **Dependencies:** `github.com/cloudflare/circl/kem/kyber/kyber768`, `github.com/cloudflare/circl/sign/dilithium/mode2`  
 > **Context for agent:** The existing Noise_IKpsk2 protocol (X25519 DH-based) is being fully replaced with a 2-message PQC handshake. Do NOT attempt to preserve DH logic. The new handshake uses ML-KEM-768 for key encapsulation. All types are already defined in `pqc_types.go`; all KDF helpers are in `pqc_helpers.go`.
 
 ---
@@ -11,6 +11,43 @@
 - Use KEM static public keys to uniquely identify peers
 - precomputedStaticStatic removal: Ensure all references to `precomputedStaticStatic` in `handshake.go` and peer setup are removed
 - MAC1 continue to hash full Kyber pubkey bytes directly
+- Dilithium signature authenticates initiator identity: responder MUST verify initiation signature using preconfigured peer Dilithium public key.
+
+## Dilithium Integration
+
+- `Device.staticIdentity` now carries both Kyber and Dilithium static keypairs.
+- `PQCMessageInitiation` now includes `Signature DilithiumSignatureBytes`.
+- Initiator signs transcript hash after timestamp encryption.
+- Responder verifies the signature after timestamp decryption and peer lookup by `StaticPub`.
+- Handshake transcript additionally mixes the signature bytes once created/verified so response authentication is bound to signature presence.
+- `Peer.handshake.remoteStaticDilithiumPub` must be configured (via peer setup / UAPI `dilithium_public_key`) before accepting initiations.
+
+### Initiation message size update
+
+```
+PQCMessageInitiationSize = 4 + 4 + KyberPublicKeySize + KyberPublicKeySize +
+                           KyberCiphertextSize + (tai64n.TimestampSize + poly1305.TagSize) +
+                           DilithiumSignatureSize + blake2s.Size128*2
+```
+
+### New helper functions (`pqc_helpers.go`)
+
+- `GenerateDilithiumKeypair()`
+- `DilithiumSign(privkey *DilithiumPrivateKeyBytes, msg []byte) (DilithiumSignatureBytes, error)`
+- `DilithiumVerify(pubkey *DilithiumPublicKeyBytes, msg []byte, sig *DilithiumSignatureBytes) bool`
+
+### Protocol checks
+
+- `ConsumePQCInitiation` rejects message if:
+  - peer has no configured `remoteStaticDilithiumPub`
+  - `DilithiumVerify(...)` fails for transcript hash and `msg.Signature`
+
+## Sender Index Trust Model
+
+- `Sender` in `PQCMessageInitiation` is **not trusted for peer identity**.
+- Responder must resolve peer identity using `StaticPub` only, then treat `Sender` as session routing metadata.
+- `Sender` becomes trusted only after successful transcript/authentication checks for that peer.
+- `Receiver` in `PQCMessageResponse` remains index-table based and is trusted only when it resolves to an existing handshake in `handshakeInitiationCreated` state.
 
 ## 0. Orientation: What exists vs what changes
 
@@ -28,7 +65,7 @@
 
 | Old (Noise IKpsk2)                                                                                                                                      | New (PQC)                                                                                                                                                                                                                             |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageInitiation` with `NoisePublicKey Ephemeral`, `Static`, `Timestamp`                                                                              | `PQCMessageInitiation` with `EphemeralPub KyberPublicKeyBytes`, `Ciphertext1 [KyberCiphertextSize]byte`, `Timestamp`                                                                                                                  |
+| `MessageInitiation` with `NoisePublicKey Ephemeral`, `Static`, `Timestamp`                                                                              | `PQCMessageInitiation` with `StaticPub KyberPublicKeyBytes`, `EphemeralPub KyberPublicKeyBytes`, `Ciphertext1 [KyberCiphertextSize]byte`, `Timestamp`                                                                                  |
 | `MessageResponse` with `NoisePublicKey Ephemeral`, `Empty`                                                                                              | `PQCMessageResponse` with `Ciphertext2 [KyberCiphertextSize]byte`                                                                                                                                                                     |
 | `Handshake` struct fields: `localEphemeral NoisePrivateKey`, `remoteStatic NoisePublicKey`, `remoteEphemeral NoisePublicKey`, `precomputedStaticStatic` | New fields: `localEphemeralPub KyberPublicKeyBytes`, `localEphemeralPriv KyberPrivateKeyBytes`, `remoteStaticKyberPub KyberPublicKeyBytes`, `remoteEphemeralKyberPub KyberPublicKeyBytes`, `ss1 PQSharedSecret`, `ss2 PQSharedSecret` |
 | `CreateMessageInitiation` (X25519 ECDH-based)                                                                                                           | `CreatePQCInitiation` (KEM-based)                                                                                                                                                                                                     |
@@ -49,12 +86,13 @@ Replace the old message size constants block. The new sizes are determined by fi
 ```
 PQCMessageInitiationSize = 4             // Type (uint32)
                          + 4             // Sender (uint32)
+                         + KyberPublicKeySize    // 1184 — initiator static KEM pubkey (peer identity hint)
                          + KyberPublicKeySize    // 1184 — initiator ephemeral KEM pubkey
                          + KyberCiphertextSize   // 1088 — ct1: encapsulation to responder static
                          + tai64n.TimestampSize + poly1305.TagSize  // encrypted timestamp (same as before)
                          + blake2s.Size128        // MAC1
                          + blake2s.Size128        // MAC2
-                         = 4 + 4 + 1184 + 1088 + (12 + 16) + 16 + 16 = 4340
+                         = 4 + 4 + 1184 + 1184 + 1088 + (12 + 16) + 16 + 16 = 5524
 
 PQCMessageResponseSize  = 4             // Type (uint32)
                         + 4             // Sender (uint32)
@@ -71,7 +109,7 @@ Define these as named constants:
 
 ```go
 const (
-    PQCMessageInitiationSize = 4 + 4 + KyberPublicKeySize + KyberCiphertextSize +
+    PQCMessageInitiationSize = 4 + 4 + KyberPublicKeySize + KyberPublicKeySize + KyberCiphertextSize +
                                tai64n.TimestampSize + poly1305.TagSize +
                                blake2s.Size128*2
 
@@ -94,6 +132,7 @@ Replace `MessageInitiation` and `MessageResponse` with:
 type PQCMessageInitiation struct {
     Type        uint32
     Sender      uint32
+    StaticPub    KyberPublicKeyBytes                          // initiator static KEM pubkey for peer lookup
     EphemeralPub KyberPublicKeyBytes                          // initiator's ephemeral KEM pubkey (1184 bytes)
     Ciphertext1  [KyberCiphertextSize]byte                    // KEM encapsulation to responder's static pubkey
     Timestamp    [tai64n.TimestampSize + poly1305.TagSize]byte // encrypted timestamp for replay protection
@@ -127,6 +166,7 @@ func (msg *PQCMessageInitiation) marshal(b []byte) error {
     off := 0
     binary.LittleEndian.PutUint32(b[off:], msg.Type);   off += 4
     binary.LittleEndian.PutUint32(b[off:], msg.Sender); off += 4
+    copy(b[off:], msg.StaticPub[:]);                     off += KyberPublicKeySize
     copy(b[off:], msg.EphemeralPub[:]);                  off += KyberPublicKeySize
     copy(b[off:], msg.Ciphertext1[:]);                   off += KyberCiphertextSize
     copy(b[off:], msg.Timestamp[:]);                     off += len(msg.Timestamp)
@@ -281,7 +321,9 @@ func (device *Device) CreatePQCInitiation(peer *Peer) (*PQCMessageInitiation, er
 3. Generate ephemeral KEM keypair:
    handshake.localEphemeralPub, handshake.localEphemeralPriv = GenerateKyberKeypair()
 
-4. Mix ephemeral pubkey into transcript:
+4. Mix static+ephemeral pubkeys into transcript:
+   handshake.mixHash(handshake.remoteStaticKyberPub[:])  // responder static key context
+   handshake.mixHash(msg.StaticPub[:])                   // initiator static key identity hint
    handshake.mixHash(handshake.localEphemeralPub[:])
    handshake.mixKey(handshake.localEphemeralPub[:])
 
@@ -309,6 +351,7 @@ func (device *Device) CreatePQCInitiation(peer *Peer) (*PQCMessageInitiation, er
     msg = PQCMessageInitiation{
         Type:         MessageInitiationType,
         Sender:       handshake.localIndex,
+        StaticPub:    device.staticIdentity.kyberPub,
         EphemeralPub: handshake.localEphemeralPub,
         Ciphertext1:  ct1,
         Timestamp:    <encrypted timestamp>,
@@ -340,7 +383,8 @@ func (device *Device) ConsumePQCInitiation(msg *PQCMessageInitiation) *Peer
 2. Lock: device.staticIdentity.RLock()
 
 3. Recompute transcript locally:
-   mixHash(&hash, &InitialHash, <our static kyber pubkey — match what initiator mixed in step 4>)
+   mixHash(&hash, &InitialHash, <our static kyber pubkey>)
+   mixHash(&hash, &hash, msg.StaticPub[:])
    mixHash(&hash, &hash, msg.EphemeralPub[:])
    mixKey(&chainKey, &InitialChainKey, msg.EphemeralPub[:])
 
@@ -357,8 +401,8 @@ func (device *Device) ConsumePQCInitiation(msg *PQCMessageInitiation) *Peer
    if err → return nil
    mixHash(&hash, &hash, msg.Timestamp[:])
 
-6. Lookup peer by sender index (pre-registered):
-   peer = device.LookupPeerByIndex(msg.Sender)
+6. Lookup peer by static KEM pubkey:
+   peer = device.LookupPeer(msg.StaticPub)
    if peer == nil → return nil
 
 7. Replay and flood check (same as original):
@@ -471,7 +515,7 @@ func (device *Device) ConsumePQCResponse(msg *PQCMessageResponse) *Peer
 
    c. Mix ct2 and ss2 into chain:
       mixHash(&hash, &handshake.hash, msg.Ciphertext2[:])
-      mixKey(&chainKey, &handshake.chainKey, msg.Ciphertext2[:])
+      chainKey = handshake.chainKey
       mixKey(&chainKey, &chainKey, ss2[:])
 
    d. Add preshared key (same KDF3 as before):

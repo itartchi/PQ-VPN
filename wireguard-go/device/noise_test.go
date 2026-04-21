@@ -33,7 +33,7 @@ func assertEqual(t *testing.T, a, b []byte) {
 	}
 }
 
-func TestPQCHandshake(t *testing.T) {
+func TestPQCSessionHandshake(t *testing.T) {
 	dev1 := randDevice(t)
 	dev2 := randDevice(t)
 
@@ -48,6 +48,9 @@ func TestPQCHandshake(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	peer1.handshake.remoteStaticDilithiumPub = dev1.staticIdentity.dilithiumPub
+	peer2.handshake.remoteStaticDilithiumPub = dev2.staticIdentity.dilithiumPub
+
 	peer1.Start()
 	peer2.Start()
 
@@ -139,4 +142,28 @@ func TestPQCHandshake(t *testing.T) {
 		assertNil(t, err)
 		assertEqual(t, out, testMsg)
 	}()
+}
+
+func TestPQCInitiationRejectsInvalidDilithiumSignature(t *testing.T) {
+	dev1 := randDevice(t)
+	dev2 := randDevice(t)
+	defer dev1.Close()
+	defer dev2.Close()
+
+	peer1, err := dev2.NewPeer(dev1.staticIdentity.kyberPub)
+	assertNil(t, err)
+	peer2, err := dev1.NewPeer(dev2.staticIdentity.kyberPub)
+	assertNil(t, err)
+	peer1.handshake.remoteStaticDilithiumPub = dev1.staticIdentity.dilithiumPub
+	peer2.handshake.remoteStaticDilithiumPub = dev2.staticIdentity.dilithiumPub
+	peer1.Start()
+	peer2.Start()
+
+	msg, err := dev1.CreatePQCInitiation(peer2)
+	assertNil(t, err)
+	msg.Signature[0] ^= 0x01
+	peer := dev2.ConsumePQCInitiation(msg)
+	if peer != nil {
+		t.Fatal("expected initiation to fail on bad signature")
+	}
 }

@@ -101,6 +101,7 @@ func (device *Device) IpcGetOperation(w io.Writer) error {
 			// Serialize peer state.
 			peer.handshake.mutex.RLock()
 			keyf("public_key", peer.handshake.remoteStaticKyberPub[:])
+			keyf("dilithium_public_key", peer.handshake.remoteStaticDilithiumPub[:])
 			keyf("preshared_key", peer.handshake.presharedKey[:])
 			peer.handshake.mutex.RUnlock()
 			sendf("protocol_version=1")
@@ -400,6 +401,15 @@ func (device *Device) handlePeerLine(peer *ipcSetPeer, key, value string) error 
 		} else {
 			device.allowedips.Remove(prefix, peer.Peer)
 		}
+
+	case "dilithium_public_key":
+		var pub DilithiumPublicKeyBytes
+		if err := pub.FromHex(value); err != nil {
+			return ipcErrorf(ipc.IpcErrorInvalid, "failed to set dilithium public key: %w", err)
+		}
+		peer.handshake.mutex.Lock()
+		peer.handshake.remoteStaticDilithiumPub = pub
+		peer.handshake.mutex.Unlock()
 
 	case "protocol_version":
 		if value != "1" {

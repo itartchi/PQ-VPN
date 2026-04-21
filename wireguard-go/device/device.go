@@ -6,6 +6,7 @@
 package device
 
 import (
+	"errors"
 	"runtime"
 	"sync"
 	"sync/atomic"
@@ -49,8 +50,10 @@ type Device struct {
 
 	staticIdentity struct {
 		sync.RWMutex
-		kyberPriv KyberPrivateKeyBytes
-		kyberPub  KyberPublicKeyBytes
+		kyberPriv      KyberPrivateKeyBytes
+		kyberPub       KyberPublicKeyBytes
+		dilithiumPriv  DilithiumPrivateKeyBytes
+		dilithiumPub   DilithiumPublicKeyBytes
 	}
 
 	peers struct {
@@ -233,14 +236,20 @@ func (device *Device) GenerateStaticPQCIdentity() error {
 	if err != nil {
 		return err
 	}
+	dilPub, dilPriv, err := GenerateDilithiumKeypair()
+	if err != nil {
+		return err
+	}
 	device.staticIdentity.kyberPub = pub
 	device.staticIdentity.kyberPriv = priv
+	device.staticIdentity.dilithiumPub = dilPub
+	device.staticIdentity.dilithiumPriv = dilPriv
 	device.cookieChecker.Init(pub[:])
 	return nil
 }
 
 func (device *Device) SetPrivateKey(_ NoisePrivateKey) error {
-	return device.GenerateStaticPQCIdentity()
+	return errors.New("SetPrivateKey(NoisePrivateKey) is disabled in PQC mode; use GenerateStaticPQCIdentity or explicit Kyber key import")
 }
 
 func NewDevice(tunDevice tun.Device, bind conn.Bind, logger *Logger) *Device {

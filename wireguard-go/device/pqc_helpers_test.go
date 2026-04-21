@@ -52,3 +52,22 @@ func TestDeriveSessionKeys(t *testing.T) {
 		t.Fatal("different secret should derive different keys")
 	}
 }
+
+func TestDilithiumSignVerify(t *testing.T) {
+	pub, priv, err := GenerateDilithiumKeypair()
+	if err != nil {
+		t.Fatal(err)
+	}
+	msg := []byte("pqc-handshake-transcript")
+	sig, err := DilithiumSign(&priv, msg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !DilithiumVerify(&pub, msg, &sig) {
+		t.Fatal("signature verification failed")
+	}
+	msg[0] ^= 0xff
+	if DilithiumVerify(&pub, msg, &sig) {
+		t.Fatal("verification should fail on tampered message")
+	}
+}
