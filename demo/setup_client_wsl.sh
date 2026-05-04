@@ -8,7 +8,7 @@ REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$REPO_ROOT"
 
 echo "[*] Building wireguard-go..."
-go build -o pqc-vpn ./wireguard-go
+go build -o pqc-vpn pqvpn/wireguard-go
 BINARY="$(pwd)/pqc-vpn"
 
 # Ensure demo directory exists for keys
@@ -37,8 +37,9 @@ echo "[*] Ensuring /var/run/wireguard exists..."
 sudo mkdir -p /var/run/wireguard
 
 echo "[*] Creating interface $INTERFACE..."
+export LOG_LEVEL=verbose
 # Run in foreground and background it so we can capture logs
-sudo "$BINARY" -f "$INTERFACE" > demo/wireguard-go-client.log 2>&1 &
+sudo -E "$BINARY" -f "$INTERFACE" > demo/wireguard-go-client.log 2>&1 &
 WG_PID=$!
 
 # Wait for the socket to be created (up to 5 seconds)
@@ -66,6 +67,17 @@ echo "[*] Configuring interface $INTERFACE..."
 
 # Server placeholders
 S_IP=${SERVER_IP:-"127.0.0.1"} # Placeholder for Arch machine IP
+
+# Auto-discover server keys if they exist in the shared folder
+if [ -z "$SERVER_KYBER_PUB" ] && [ -f demo/keys/server_kyber.pub ]; then
+    echo "[*] Auto-discovered server Kyber key..."
+    SERVER_KYBER_PUB=$(cat demo/keys/server_kyber.pub)
+fi
+if [ -z "$SERVER_DILITHIUM_PUB" ] && [ -f demo/keys/server_dilithium.pub ]; then
+    echo "[*] Auto-discovered server Dilithium key..."
+    SERVER_DILITHIUM_PUB=$(cat demo/keys/server_dilithium.pub)
+fi
+
 S_KYBER_PUB=${SERVER_KYBER_PUB:-"0000000000000000000000000000000000000000000000000000000000000000"} # Placeholder
 S_DIL_PUB=${SERVER_DIL_PUB:-"0000000000000000000000000000000000000000000000000000000000000000"}   # Placeholder
 
@@ -96,3 +108,6 @@ echo "WSL2 eth0 IP: $(ip addr show eth0 | grep 'inet ' | awk '{print $2}' | cut 
 echo "------------------------------------------------"
 echo "To connect to server with actual keys, run:"
 echo "SERVER_IP=<ip> SERVER_KYBER_PUB=<key> SERVER_DILITHIUM_PUB=<key> ./demo/setup_client_wsl.sh"
+echo ""
+echo "[*] Tailing logs (Press Ctrl+C to stop script, daemon will remain running)..."
+tail -f demo/wireguard-go-client.log

@@ -9,7 +9,7 @@ REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$REPO_ROOT"
 
 echo "[*] Building wireguard-go..."
-go build -o pqc-vpn ./wireguard-go
+go build -o pqc-vpn pqvpn/wireguard-go
 BINARY="$(pwd)/pqc-vpn"
 
 # Ensure demo directory exists for keys
@@ -38,8 +38,9 @@ echo "[*] Ensuring /var/run/wireguard exists..."
 sudo mkdir -p /var/run/wireguard
 
 echo "[*] Creating interface $INTERFACE..."
+export LOG_LEVEL=verbose
 # Run in foreground and background it so we can capture logs
-sudo "$BINARY" -f "$INTERFACE" > demo/wireguard-go.log 2>&1 &
+sudo -E "$BINARY" -f "$INTERFACE" > demo/wireguard-go.log 2>&1 &
 WG_PID=$!
 
 # Wait for the socket to be created (up to 5 seconds)
@@ -65,10 +66,21 @@ fi
 
 echo "[*] Configuring interface $INTERFACE..."
 
-# Note: We use a placeholder for the client public keys. 
-# In a real demo, you'd replace these with the client's actual public keys.
-C_KYBER_PUB=${CLIENT_KYBER_PUB:-"0000000000000000000000000000000000000000000000000000000000000000"} # Placeholder
-C_DIL_PUB=${CLIENT_DIL_PUB:-"0000000000000000000000000000000000000000000000000000000000000000"}   # Placeholder
+# Server placeholders
+S_IP=${SERVER_IP:-"127.0.0.1"}
+
+# Auto-discover client keys if they exist in the shared folder
+if [ -z "$CLIENT_KYBER_PUB" ] && [ -f demo/keys/client_kyber.pub ]; then
+    echo "[*] Auto-discovered client Kyber key..."
+    CLIENT_KYBER_PUB=$(cat demo/keys/client_kyber.pub)
+fi
+if [ -z "$CLIENT_DILITHIUM_PUB" ] && [ -f demo/keys/client_dilithium.pub ]; then
+    echo "[*] Auto-discovered client Dilithium key..."
+    CLIENT_DILITHIUM_PUB=$(cat demo/keys/client_dilithium.pub)
+fi
+
+C_KYBER_PUB=${CLIENT_KYBER_PUB:-"0000000000000000000000000000000000000000000000000000000000000000"}
+C_DIL_PUB=${CLIENT_DIL_PUB:-"0000000000000000000000000000000000000000000000000000000000000000"}
 
 UAPI_CONF="set=1
 private_key=$S_KYBER_PRIV
@@ -97,3 +109,6 @@ echo "Server Dilithium Pub: $(cat demo/keys/server_dilithium.pub)"
 echo "------------------------------------------------"
 echo "To add client peer with actual keys, run:"
 echo "CLIENT_KYBER_PUB=<key> CLIENT_DILITHIUM_PUB=<key> ./demo/setup_server.sh"
+echo ""
+echo "[*] Tailing logs (Press Ctrl+C to stop script, daemon will remain running)..."
+tail -f demo/wireguard-go.log
