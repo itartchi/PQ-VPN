@@ -417,6 +417,7 @@ func (device *Device) RoutineHandshake(id int) {
 				goto skip
 			}
 
+			device.log.Verbosef("[PQC] Handshake complete — tunnel established")
 			peer.timersSessionDerived()
 			peer.timersHandshakeComplete()
 			peer.SendKeepalive()

@@ -89,6 +89,10 @@ func (device *Device) IpcGetOperation(w io.Writer) error {
 			keyf("private_key", device.staticIdentity.kyberPriv[:])
 		}
 
+		if !device.staticIdentity.dilithiumPriv.IsZero() {
+			keyf("dilithium_private_key", device.staticIdentity.dilithiumPriv[:])
+		}
+
 		if device.net.port != 0 {
 			sendf("listen_port=%d", device.net.port)
 		}
@@ -214,6 +218,23 @@ func (device *Device) handleDeviceLine(key, value string) error {
 		device.staticIdentity.kyberPub = pub
 		device.staticIdentity.Unlock()
 		device.cookieChecker.Init(pub[:])
+
+	case "dilithium_private_key":
+		var sk DilithiumPrivateKeyBytes
+		err := sk.FromMaybeZeroHex(value)
+		if err != nil {
+			return ipcErrorf(ipc.IpcErrorInvalid, "failed to set dilithium_private_key: %w", err)
+		}
+		device.log.Verbosef("UAPI: Updating dilithium private key")
+		pub, priv, err := GenerateDilithiumKeypair()
+		if err != nil {
+			return ipcErrorf(ipc.IpcErrorInvalid, "failed to generate dilithium_private_key: %w", err)
+		}
+		copy(priv[:], sk[:])
+		device.staticIdentity.Lock()
+		device.staticIdentity.dilithiumPriv = priv
+		device.staticIdentity.dilithiumPub = pub
+		device.staticIdentity.Unlock()
 
 	case "listen_port":
 		port, err := strconv.ParseUint(value, 10, 16)

@@ -7,6 +7,7 @@ package device
 
 import (
 	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"sync"
@@ -332,6 +333,7 @@ func (device *Device) CreatePQCInitiation(peer *Peer) (*PQCMessageInitiation, er
 	if err != nil {
 		return nil, err
 	}
+	device.log.Verbosef("[PQC] ML-KEM-768 encapsulation complete — ciphertext size: %d bytes", len(ct1))
 	handshake.ss1 = ss1
 	handshake.mixHash(ct1[:])
 	handshake.mixKey(ss1[:])
@@ -351,6 +353,7 @@ func (device *Device) CreatePQCInitiation(peer *Peer) (*PQCMessageInitiation, er
 	if err != nil {
 		return nil, err
 	}
+	device.log.Verbosef("[PQC] Dilithium Mode2 signature generated — sig size: %d bytes", len(msg.Signature))
 	handshake.mixHash(msg.Signature[:])
 	handshake.state = handshakeInitiationCreated
 	return &msg, nil
@@ -378,6 +381,7 @@ func (device *Device) ConsumePQCInitiation(msg *PQCMessageInitiation) *Peer {
 	if err != nil {
 		return nil
 	}
+	device.log.Verbosef("[PQC] ML-KEM-768 decapsulation complete — shared secret derived")
 	mixHash(&hash, &hash, msg.Ciphertext1[:])
 	mixKey(&chainKey, &chainKey, ss1[:])
 
@@ -401,6 +405,7 @@ func (device *Device) ConsumePQCInitiation(msg *PQCMessageInitiation) *Peer {
 	if !DilithiumVerify(&handshake.remoteStaticDilithiumPub, hash[:], &msg.Signature) {
 		return nil
 	}
+	device.log.Verbosef("[PQC] Dilithium Mode2 signature verified")
 	mixHash(&hash, &hash, msg.Signature[:])
 
 	handshake.mutex.RLock()
@@ -439,6 +444,8 @@ func (device *Device) ConsumePQCInitiation(msg *PQCMessageInitiation) *Peer {
 
 	handshake.mutex.Unlock()
 
+	device.log.Verbosef("[PQC] Handshake received from peer: %s", hex.EncodeToString(msg.StaticPub[:4]))
+
 	setZero(ss1[:])
 	setZero(hash[:])
 	setZero(chainKey[:])
@@ -473,6 +480,7 @@ func (device *Device) CreatePQCResponse(peer *Peer) (*PQCMessageResponse, error)
 	if err != nil {
 		return nil, err
 	}
+	device.log.Verbosef("[PQC] ML-KEM-768 encapsulation complete (response) — ciphertext size: %d bytes", len(ct2))
 	msg.Ciphertext2 = ct2
 	handshake.ss2 = ss2
 	handshake.mixHash(ct2[:])
@@ -540,6 +548,7 @@ func (device *Device) ConsumePQCResponse(msg *PQCMessageResponse) *Peer {
 		if err != nil {
 			return false
 		}
+		device.log.Verbosef("[PQC] ML-KEM-768 decapsulation complete (response received)")
 		mixHash(&hash, &handshake.hash, msg.Ciphertext2[:])
 		chainKey = handshake.chainKey
 		mixKey(&chainKey, &chainKey, ss2[:])
@@ -614,6 +623,7 @@ func (peer *Peer) BeginSymmetricSession() error {
 			nil,
 		)
 		isInitiator = true
+		device.log.Verbosef("[PQC] Session key derived via HKDF")
 	} else if handshake.state == handshakeResponseCreated {
 		KDF2(
 			&recvKey,
@@ -622,6 +632,7 @@ func (peer *Peer) BeginSymmetricSession() error {
 			nil,
 		)
 		isInitiator = false
+		device.log.Verbosef("[PQC] Session key derived via HKDF")
 	} else {
 		return fmt.Errorf("invalid state for keypair derivation: %v", handshake.state)
 	}
