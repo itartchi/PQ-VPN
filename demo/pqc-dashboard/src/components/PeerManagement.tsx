@@ -38,11 +38,31 @@ export function PeerManagement() {
     setStatus("Fetching keys...");
     try {
       await invoke("fetch_remote_keys", { remoteIp });
-      setStatus("Keys fetched! Starting tunnel...");
-      // The setup_client_wsl.sh script will auto-detect the keys now
-      // Note: We don't automatically trigger start_tunnel here to give user control
+      setStatus("Keys fetched! Ready to connect or add peer.");
       refreshKeys();
-      setStatus("Ready. Click 'Start Tunnel' to connect.");
+    } catch (err) {
+      setStatus(`Error: ${err}`);
+    }
+  };
+
+  const handleAddPeer = async () => {
+    // If we are the server, we add the client keys we just fetched
+    const kyber = keys.client_kyber;
+    const dilithium = keys.client_dilithium;
+    
+    if (!kyber || !dilithium) {
+      setStatus("No client keys found in demo/keys/. Fetch them first!");
+      return;
+    }
+
+    setStatus("Adding peer to server...");
+    try {
+      await invoke("add_peer", { 
+        kyberPub: kyber, 
+        dilithiumPub: dilithium, 
+        allowedIp: "10.100.0.2/32" 
+      });
+      setStatus("Peer added successfully!");
     } catch (err) {
       setStatus(`Error: ${err}`);
     }
@@ -87,7 +107,15 @@ export function PeerManagement() {
               onClick={handleAutoConnect}
               className="bg-cyan-700 hover:bg-cyan-600 text-white px-3 py-1 rounded text-sm transition-colors"
             >
-              Auto-Fetch Keys
+              Auto-Fetch
+            </button>
+          </div>
+          <div className="flex gap-2 mb-2">
+            <button 
+              onClick={handleAddPeer}
+              className="flex-1 bg-purple-700 hover:bg-purple-600 text-white py-1 rounded text-sm transition-colors"
+            >
+              Add Fetched Peer (to Server)
             </button>
           </div>
           <button 
@@ -95,7 +123,7 @@ export function PeerManagement() {
             disabled={isServing}
             className={`w-full py-1 rounded text-sm transition-colors ${isServing ? 'bg-green-800 text-green-200 cursor-not-allowed' : 'bg-slate-700 hover:bg-slate-600 text-slate-200'}`}
           >
-            {isServing ? "Key Server Active (8000)" : "Share My Keys via Network"}
+            {isServing ? "Sharing Keys (Port 8000)" : "Share My Keys via Network"}
           </button>
         </div>
 
