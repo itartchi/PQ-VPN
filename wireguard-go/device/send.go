@@ -7,6 +7,7 @@ package device
 
 import (
 	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"net"
 	"os"
@@ -116,16 +117,19 @@ func (peer *Peer) SendHandshakeInitiation(isRetry bool) error {
 	peer.handshake.mutex.Unlock()
 
 	peer.device.log.Verbosef("%v - Sending handshake initiation", peer)
+	peer.device.log.Verbosef("[PQC] Handshake initiated — peer: %s",
+		hex.EncodeToString(peer.handshake.remoteStaticKyberPub[:4]))
 
-	msg, err := peer.device.CreateMessageInitiation(peer)
+	msg, err := peer.device.CreatePQCInitiation(peer)
 	if err != nil {
 		peer.device.log.Errorf("%v - Failed to create initiation message: %v", peer, err)
 		return err
 	}
 
-	packet := make([]byte, MessageInitiationSize)
+	packet := make([]byte, PQCMessageInitiationSize)
 	_ = msg.marshal(packet)
 	peer.cookieGenerator.AddMacs(packet)
+	peer.device.log.Verbosef("[PQC] Handshake message 1 sent — total size: %d bytes", len(packet))
 
 	peer.timersAnyAuthenticatedPacketTraversal()
 	peer.timersAnyAuthenticatedPacketSent()
@@ -146,13 +150,13 @@ func (peer *Peer) SendHandshakeResponse() error {
 
 	peer.device.log.Verbosef("%v - Sending handshake response", peer)
 
-	response, err := peer.device.CreateMessageResponse(peer)
+	response, err := peer.device.CreatePQCResponse(peer)
 	if err != nil {
 		peer.device.log.Errorf("%v - Failed to create response message: %v", peer, err)
 		return err
 	}
 
-	packet := make([]byte, MessageResponseSize)
+	packet := make([]byte, PQCMessageResponseSize)
 	_ = response.marshal(packet)
 	peer.cookieGenerator.AddMacs(packet)
 
@@ -161,6 +165,7 @@ func (peer *Peer) SendHandshakeResponse() error {
 		peer.device.log.Errorf("%v - Failed to derive keypair: %v", peer, err)
 		return err
 	}
+	peer.device.log.Verbosef("[PQC] Handshake complete — tunnel established")
 
 	peer.timersSessionDerived()
 	peer.timersAnyAuthenticatedPacketTraversal()

@@ -58,7 +58,7 @@ type Peer struct {
 	persistentKeepaliveInterval atomic.Uint32
 }
 
-func (device *Device) NewPeer(pk NoisePublicKey) (*Peer, error) {
+func (device *Device) NewPeer(pk KyberPublicKeyBytes) (*Peer, error) {
 	if device.isClosed() {
 		return nil, errors.New("device closed")
 	}
@@ -78,7 +78,7 @@ func (device *Device) NewPeer(pk NoisePublicKey) (*Peer, error) {
 	// create peer
 	peer := new(Peer)
 
-	peer.cookieGenerator.Init(pk)
+	peer.cookieGenerator.Init(pk[:])
 	peer.device = device
 	peer.queue.outbound = newAutodrainingOutboundQueue(device)
 	peer.queue.inbound = newAutodrainingInboundQueue(device)
@@ -90,11 +90,10 @@ func (device *Device) NewPeer(pk NoisePublicKey) (*Peer, error) {
 		return nil, errors.New("adding existing peer")
 	}
 
-	// pre-compute DH
+	// initialize remote PQC static key for handshake state
 	handshake := &peer.handshake
 	handshake.mutex.Lock()
-	handshake.precomputedStaticStatic, _ = device.staticIdentity.privateKey.sharedSecret(pk)
-	handshake.remoteStatic = pk
+	handshake.remoteStaticKyberPub = pk
 	handshake.mutex.Unlock()
 
 	// reset endpoint
@@ -147,12 +146,12 @@ func (peer *Peer) SendBuffers(buffers [][]byte) error {
 func (peer *Peer) String() string {
 	// The awful goo that follows is identical to:
 	//
-	//   base64Key := base64.StdEncoding.EncodeToString(peer.handshake.remoteStatic[:])
+	//   base64Key := base64.StdEncoding.EncodeToString(peer.handshake.remoteStaticKyberPub[:])
 	//   abbreviatedKey := base64Key[0:4] + "…" + base64Key[39:43]
 	//   return fmt.Sprintf("peer(%s)", abbreviatedKey)
 	//
 	// except that it is considerably more efficient.
-	src := peer.handshake.remoteStatic
+	src := peer.handshake.remoteStaticKyberPub
 	b64 := func(input byte) byte {
 		return input + 'A' + byte(((25-int(input))>>8)&6) - byte(((51-int(input))>>8)&75) - byte(((61-int(input))>>8)&15) + byte(((62-int(input))>>8)&3)
 	}
@@ -163,10 +162,11 @@ func (peer *Peer) String() string {
 	b[first+1] = b64(((src[0] << 4) | (src[1] >> 4)) & 63)
 	b[first+2] = b64(((src[1] << 2) | (src[2] >> 6)) & 63)
 	b[first+3] = b64(src[2] & 63)
-	b[second+0] = b64(src[29] & 63)
-	b[second+1] = b64((src[30] >> 2) & 63)
-	b[second+2] = b64(((src[30] << 4) | (src[31] >> 4)) & 63)
-	b[second+3] = b64((src[31] << 2) & 63)
+	n := len(src)
+	b[second+0] = b64(src[n-3] & 63)
+	b[second+1] = b64((src[n-2] >> 2) & 63)
+	b[second+2] = b64(((src[n-2] << 4) | (src[n-1] >> 4)) & 63)
+	b[second+3] = b64((src[n-1] << 2) & 63)
 	return string(b)
 }
 

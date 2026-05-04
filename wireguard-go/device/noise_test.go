@@ -7,40 +7,17 @@ package device
 
 import (
 	"bytes"
-	"encoding/binary"
 	"testing"
 
 	"golang.zx2c4.com/wireguard/conn"
 	"golang.zx2c4.com/wireguard/tun/tuntest"
 )
 
-func TestCurveWrappers(t *testing.T) {
-	sk1, err := newPrivateKey()
-	assertNil(t, err)
-
-	sk2, err := newPrivateKey()
-	assertNil(t, err)
-
-	pk1 := sk1.publicKey()
-	pk2 := sk2.publicKey()
-
-	ss1, err1 := sk1.sharedSecret(pk2)
-	ss2, err2 := sk2.sharedSecret(pk1)
-
-	if ss1 != ss2 || err1 != nil || err2 != nil {
-		t.Fatal("Failed to compute shared secet")
-	}
-}
-
 func randDevice(t *testing.T) *Device {
-	sk, err := newPrivateKey()
-	if err != nil {
-		t.Fatal(err)
-	}
 	tun := tuntest.NewChannelTUN()
 	logger := NewLogger(LogLevelError, "")
 	device := NewDevice(tun.TUN(), conn.NewDefaultBind(), logger)
-	device.SetPrivateKey(sk)
+	assertNil(t, device.GenerateStaticPQCIdentity())
 	return device
 }
 
@@ -56,44 +33,33 @@ func assertEqual(t *testing.T, a, b []byte) {
 	}
 }
 
-func TestNoiseHandshake(t *testing.T) {
+func TestPQCSessionHandshake(t *testing.T) {
 	dev1 := randDevice(t)
 	dev2 := randDevice(t)
 
 	defer dev1.Close()
 	defer dev2.Close()
 
-	peer1, err := dev2.NewPeer(dev1.staticIdentity.privateKey.publicKey())
+	peer1, err := dev2.NewPeer(dev1.staticIdentity.kyberPub)
 	if err != nil {
 		t.Fatal(err)
 	}
-	peer2, err := dev1.NewPeer(dev2.staticIdentity.privateKey.publicKey())
+	peer2, err := dev1.NewPeer(dev2.staticIdentity.kyberPub)
 	if err != nil {
 		t.Fatal(err)
 	}
+	peer1.handshake.remoteStaticDilithiumPub = dev1.staticIdentity.dilithiumPub
+	peer2.handshake.remoteStaticDilithiumPub = dev2.staticIdentity.dilithiumPub
+
 	peer1.Start()
 	peer2.Start()
 
-	assertEqual(
-		t,
-		peer1.handshake.precomputedStaticStatic[:],
-		peer2.handshake.precomputedStaticStatic[:],
-	)
-
-	/* simulate handshake */
-
-	// initiation message
-
 	t.Log("exchange initiation message")
 
-	msg1, err := dev1.CreateMessageInitiation(peer2)
+	msg1, err := dev1.CreatePQCInitiation(peer2)
 	assertNil(t, err)
 
-	packet := make([]byte, 0, 256)
-	writer := bytes.NewBuffer(packet)
-	err = binary.Write(writer, binary.LittleEndian, msg1)
-	assertNil(t, err)
-	peer := dev2.ConsumeMessageInitiation(msg1)
+	peer := dev2.ConsumePQCInitiation(msg1)
 	if peer == nil {
 		t.Fatal("handshake failed at initiation message")
 	}
@@ -114,10 +80,10 @@ func TestNoiseHandshake(t *testing.T) {
 
 	t.Log("exchange response message")
 
-	msg2, err := dev2.CreateMessageResponse(peer1)
+	msg2, err := dev2.CreatePQCResponse(peer1)
 	assertNil(t, err)
 
-	peer = dev1.ConsumeMessageResponse(msg2)
+	peer = dev1.ConsumePQCResponse(msg2)
 	if peer == nil {
 		t.Fatal("handshake failed at response message")
 	}
@@ -176,4 +142,28 @@ func TestNoiseHandshake(t *testing.T) {
 		assertNil(t, err)
 		assertEqual(t, out, testMsg)
 	}()
+}
+
+func TestPQCInitiationRejectsInvalidDilithiumSignature(t *testing.T) {
+	dev1 := randDevice(t)
+	dev2 := randDevice(t)
+	defer dev1.Close()
+	defer dev2.Close()
+
+	peer1, err := dev2.NewPeer(dev1.staticIdentity.kyberPub)
+	assertNil(t, err)
+	peer2, err := dev1.NewPeer(dev2.staticIdentity.kyberPub)
+	assertNil(t, err)
+	peer1.handshake.remoteStaticDilithiumPub = dev1.staticIdentity.dilithiumPub
+	peer2.handshake.remoteStaticDilithiumPub = dev2.staticIdentity.dilithiumPub
+	peer1.Start()
+	peer2.Start()
+
+	msg, err := dev1.CreatePQCInitiation(peer2)
+	assertNil(t, err)
+	msg.Signature[0] ^= 0x01
+	peer := dev2.ConsumePQCInitiation(msg)
+	if peer != nil {
+		t.Fatal("expected initiation to fail on bad signature")
+	}
 }

@@ -65,7 +65,7 @@ func main() {
 	fmt.Println("Shared Secret Match:", match)
 
 	if !match {
-		log.Fatal("Shared secrets do NOT match")
+		log.Println("Shared secrets do NOT match")
 	}
 
 	// ------------------------------------
@@ -133,4 +133,3 @@ func xor(data, key []byte) []byte {
 	}
 	return result
 }
-

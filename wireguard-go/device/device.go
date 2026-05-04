@@ -6,6 +6,7 @@
 package device
 
 import (
+	"errors"
 	"runtime"
 	"sync"
 	"sync/atomic"
@@ -49,13 +50,15 @@ type Device struct {
 
 	staticIdentity struct {
 		sync.RWMutex
-		privateKey NoisePrivateKey
-		publicKey  NoisePublicKey
+		kyberPriv      KyberPrivateKeyBytes
+		kyberPub       KyberPublicKeyBytes
+		dilithiumPriv  DilithiumPrivateKeyBytes
+		dilithiumPub   DilithiumPublicKeyBytes
 	}
 
 	peers struct {
 		sync.RWMutex // protects keyMap
-		keyMap       map[NoisePublicKey]*Peer
+		keyMap       map[KyberPublicKeyBytes]*Peer
 	}
 
 	rate struct {
@@ -126,7 +129,7 @@ func (device *Device) isUp() bool {
 }
 
 // Must hold device.peers.Lock()
-func removePeerLocked(device *Device, peer *Peer, key NoisePublicKey) {
+func removePeerLocked(device *Device, peer *Peer, key KyberPublicKeyBytes) {
 	// stop routing and processing of packets
 	device.allowedips.RemoveByPeer(peer)
 	peer.Stop()
@@ -226,59 +229,27 @@ func (device *Device) IsUnderLoad() bool {
 	return device.rate.underLoadUntil.Load() > now.UnixNano()
 }
 
-func (device *Device) SetPrivateKey(sk NoisePrivateKey) error {
-	// lock required resources
-
+func (device *Device) GenerateStaticPQCIdentity() error {
 	device.staticIdentity.Lock()
 	defer device.staticIdentity.Unlock()
-
-	if sk.Equals(device.staticIdentity.privateKey) {
-		return nil
+	pub, priv, err := GenerateKyberKeypair()
+	if err != nil {
+		return err
 	}
-
-	device.peers.Lock()
-	defer device.peers.Unlock()
-
-	lockedPeers := make([]*Peer, 0, len(device.peers.keyMap))
-	for _, peer := range device.peers.keyMap {
-		peer.handshake.mutex.RLock()
-		lockedPeers = append(lockedPeers, peer)
+	dilPub, dilPriv, err := GenerateDilithiumKeypair()
+	if err != nil {
+		return err
 	}
-
-	// remove peers with matching public keys
-
-	publicKey := sk.publicKey()
-	for key, peer := range device.peers.keyMap {
-		if peer.handshake.remoteStatic.Equals(publicKey) {
-			peer.handshake.mutex.RUnlock()
-			removePeerLocked(device, peer, key)
-			peer.handshake.mutex.RLock()
-		}
-	}
-
-	// update key material
-
-	device.staticIdentity.privateKey = sk
-	device.staticIdentity.publicKey = publicKey
-	device.cookieChecker.Init(publicKey)
-
-	// do static-static DH pre-computations
-
-	expiredPeers := make([]*Peer, 0, len(device.peers.keyMap))
-	for _, peer := range device.peers.keyMap {
-		handshake := &peer.handshake
-		handshake.precomputedStaticStatic, _ = device.staticIdentity.privateKey.sharedSecret(handshake.remoteStatic)
-		expiredPeers = append(expiredPeers, peer)
-	}
-
-	for _, peer := range lockedPeers {
-		peer.handshake.mutex.RUnlock()
-	}
-	for _, peer := range expiredPeers {
-		peer.ExpireCurrentKeypairs()
-	}
-
+	device.staticIdentity.kyberPub = pub
+	device.staticIdentity.kyberPriv = priv
+	device.staticIdentity.dilithiumPub = dilPub
+	device.staticIdentity.dilithiumPriv = dilPriv
+	device.cookieChecker.Init(pub[:])
 	return nil
+}
+
+func (device *Device) SetPrivateKey(_ NoisePrivateKey) error {
+	return errors.New("SetPrivateKey(NoisePrivateKey) is disabled in PQC mode; use GenerateStaticPQCIdentity or explicit Kyber key import")
 }
 
 func NewDevice(tunDevice tun.Device, bind conn.Bind, logger *Logger) *Device {
@@ -294,7 +265,7 @@ func NewDevice(tunDevice tun.Device, bind conn.Bind, logger *Logger) *Device {
 		mtu = DefaultMTU
 	}
 	device.tun.mtu.Store(int32(mtu))
-	device.peers.keyMap = make(map[NoisePublicKey]*Peer)
+	device.peers.keyMap = make(map[KyberPublicKeyBytes]*Peer)
 	device.rate.limiter.Init()
 	device.indexTable.Init()
 
@@ -338,14 +309,18 @@ func (device *Device) BatchSize() int {
 	return size
 }
 
-func (device *Device) LookupPeer(pk NoisePublicKey) *Peer {
+func (device *Device) LookupPeer(pk KyberPublicKeyBytes) *Peer {
 	device.peers.RLock()
 	defer device.peers.RUnlock()
 
 	return device.peers.keyMap[pk]
 }
 
-func (device *Device) RemovePeer(key NoisePublicKey) {
+func (device *Device) LookupPeerByIndex(index uint32) *Peer {
+	return device.indexTable.Lookup(index).peer
+}
+
+func (device *Device) RemovePeer(key KyberPublicKeyBytes) {
 	device.peers.Lock()
 	defer device.peers.Unlock()
 	// stop peer and remove from routing
@@ -364,7 +339,7 @@ func (device *Device) RemoveAllPeers() {
 		removePeerLocked(device, peer, key)
 	}
 
-	device.peers.keyMap = make(map[NoisePublicKey]*Peer)
+	device.peers.keyMap = make(map[KyberPublicKeyBytes]*Peer)
 }
 
 func (device *Device) Close() {
