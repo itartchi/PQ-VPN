@@ -107,11 +107,12 @@ public_key=$S_KYBER_PUB
 dilithium_public_key=$S_DIL_PUB
 endpoint=$S_IP:51820
 allowed_ip=10.100.0.1/32
+
 "
 
-# Send config
-sudo go run demo/tools/uapi/main.go "/var/run/wireguard/$INTERFACE.sock" "$UAPI_CONF
-"
+# Send config — pipe via stdin so the exact byte stream (incl. blank-line
+# terminator) reaches the UAPI socket without shell argument quoting issues.
+printf '%s' "$UAPI_CONF" | sudo go run demo/tools/uapi/main.go "/var/run/wireguard/$INTERFACE.sock"
 
 echo "[*] Bringing interface $INTERFACE up..."
 sudo ip address add "$IP" dev "$INTERFACE"
