@@ -1,0 +1,71 @@
+┌──────────────────────────────────────────────────────┐
+│                                                      │
+│   Running wireguard-go is not required because this  │
+│   kernel has first class support for WireGuard. For  │
+│   information on installing the kernel module,       │
+│   please visit:                                      │
+│         https://www.wireguard.com/install/           │
+│                                                      │
+└──────────────────────────────────────────────────────┘
+DEBUG: (tun-c) 2026/05/05 00:54:10 Starting wireguard-go version 0.0.20250522
+DEBUG: (tun-c) 2026/05/05 00:54:10 Device started
+DEBUG: (tun-c) 2026/05/05 00:54:10 UAPI listener started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 1 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 10 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 2 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 10 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 2 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 15 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 10 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 16 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 3 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 14 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 11 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 15 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 16 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 2 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 16 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: TUN reader - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 6 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 6 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 1 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 7 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: event worker - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Interface up requested
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 9 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 9 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 9 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 1 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 13 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 8 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 14 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 11 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 4 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 4 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 4 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 5 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 13 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 5 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 12 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 13 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 5 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 12 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 6 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 7 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 7 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: encryption worker 8 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 8 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 11 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 3 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: decryption worker 14 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 3 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 15 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: handshake worker 12 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 UDP bind has been updated
+DEBUG: (tun-c) 2026/05/05 00:54:10 Interface state was Down, requested Up, now Up
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: receive incoming v4 - started
+DEBUG: (tun-c) 2026/05/05 00:54:10 Routine: receive incoming v6 - started
+ERROR: (tun-c) 2026/05/05 00:54:10 IPC error -22: failed to set private_key: hex string does not fit the slice
+ERROR: (tun-c) 2026/05/05 00:54:10 IPC error -22: failed to set private_key: hex string does not fit the slice
+ERROR: (tun-c) 2026/05/05 00:54:10 invalid UAPI operation: a2e9bfbf4a8082ddca4744f6ab8b964ea7b17328ad3d8032230725107475f71625c07e8d5d4e2d852ff72dfac911a45ee2f45226a77e155ea95d169dbc33b5ba86770c4729ab8f105999f444ebac5d7fcfbf0ebf24dda093f118732cb00acfdcc286df149be96acad3dd30c9f1d8484850fed06eb2d09a2f3f32b72011c0b4a83e2b842841e5b6807aff924526c6209e3efb8ae857c321e5b0de81906467660339551f7e42d2dc99ab8fa42462f6b909e09b3c759f4a1d4f72c8a65d337087ec7c5e820b2ccd84db3d4251b8270afb7472c3b2718cad0847047ff1aae0e0a3177b250dbc9807d6a776de8162a3dd4b96f5893d7d158466192e9d0e0c0c367d9b15e97abddb334c0880c4c23a0e86e54863338658bc76cff7212e226277fa5aed2cdfd92b013d74925de78e645fd3e84f41f428977c33b2196dfaba778a0cd0a6b539cad0c83c987761d54f7759afabf0a9be9492894399a3f72383f2268d934f2dc719896a4bfad3b942590d581225d18f28316f92840f3d6f400683ac9fb1b48820752a65dd7dfea198cb3b0e26464d3a9494fee35186e1139cc214f1dfe0b03482d3a95ba16f62798f57174ff3a2025a2f5f7408da59911898352dbe57e3b014163d3933b434d2d8a69e268bfcec0fdad217d2737b3e4860cdce2833bd6f89d0f79f47d6b49a46746d4d0dc446cf621d52910156424c053c2641922e33209809593473a74706b69ea58648ae3eefef6d21c68b1831271b0733ddc7a6e60f706a3cce074d5fd4439f47bc2a3b48111ddd2964351413ecdc9e4d76d967cd0db729f83c7fef73828258f51955e581bc3dd22122630339b6fb45b4a507b28c53ca9efa1149f989791c75b0dd0a96a3caee1025386703cb634220aec1c811a3603b1e6a7e095598de0132f6eb55e18fa5cb3e88c08607508aa808eaa93600f063188b82451d7475a876db323134ee41e75c609436fe36918517e69d970386dfa7295e236a08219954fa31eb7d7a41e9d81cb31f79da4f22181859f00fb981923556494c104cfe960b362c2dda61b1cc971bd42ac976b55e991740c839314503344ff4a848982d7f7a0479321892f17dbc7df2d15defccd455d87ea9df6613dda6fac42749a55cb3073432f54d44ef54927846d0efd6611f7dc2e15fede5551b5eaabc0c6f2c02842addf4ea69c081a0653a16d39a2ff
+DEBUG: (tun-c) 2026/05/05 00:54:10 Interface up requested

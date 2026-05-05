@@ -8,7 +8,7 @@ REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$REPO_ROOT"
 
 echo "[*] Building wireguard-go..."
-go build -o pqc-vpn ./wireguard-go
+go build -o pqc-vpn pqvpn/wireguard-go
 BINARY="$(pwd)/pqc-vpn"
 
 # Ensure demo directory exists for keys
@@ -24,8 +24,17 @@ if [ ! -f demo/keys/client_kyber.priv ]; then
     grep DILITHIUM_PUBLIC demo/keys/client_keys.env | cut -d= -f2 > demo/keys/client_dilithium.pub
 fi
 
-C_KYBER_PRIV=$(cat demo/keys/client_kyber.priv)
-C_DIL_PRIV=$(cat demo/keys/client_dilithium.priv)
+# Function to clean and pad/truncate hex strings to exact length
+clean_hex() {
+    local val=$(echo "$1" | tr -d '\r\n[:space:]' | tr -cd '[:xdigit:]')
+    local len=$2
+    # Ensure it's exactly the right length by padding with zeros if too short
+    # or truncating if too long (though it shouldn't be)
+    printf "%-${len}.${len}s" "$val" | tr ' ' '0'
+}
+
+C_KYBER_PRIV=$(clean_hex "$(cat demo/keys/client_kyber.priv)" 4800)
+C_DIL_PRIV=$(clean_hex "$(cat demo/keys/client_dilithium.priv)" 5056)
 
 # Idempotency: teardown existing interface
 if ip link show "$INTERFACE" >/dev/null 2>&1; then
@@ -37,8 +46,9 @@ echo "[*] Ensuring /var/run/wireguard exists..."
 sudo mkdir -p /var/run/wireguard
 
 echo "[*] Creating interface $INTERFACE..."
+export LOG_LEVEL=verbose
 # Run in foreground and background it so we can capture logs
-sudo "$BINARY" -f "$INTERFACE" > demo/wireguard-go-client.log 2>&1 &
+sudo -E "$BINARY" -f "$INTERFACE" > demo/wireguard-go-client.log 2>&1 &
 WG_PID=$!
 
 # Wait for the socket to be created (up to 5 seconds)
@@ -64,10 +74,31 @@ fi
 
 echo "[*] Configuring interface $INTERFACE..."
 
-# Server placeholders
-S_IP=${SERVER_IP:-"127.0.0.1"} # Placeholder for Arch machine IP
-S_KYBER_PUB=${SERVER_KYBER_PUB:-"0000000000000000000000000000000000000000000000000000000000000000"} # Placeholder
-S_DIL_PUB=${SERVER_DIL_PUB:-"0000000000000000000000000000000000000000000000000000000000000000"}   # Placeholder
+S_IP=${SERVER_IP:-"192.168.0.102"} # Placeholder for Arch machine IP
+
+# Auto-discover server keys if they exist in the shared folder
+if [ -z "$SERVER_KYBER_PUB" ] && [ -f demo/keys/server_kyber.pub ]; then
+    echo "[*] Auto-discovered server Kyber key..."
+    SERVER_KYBER_PUB=$(cat demo/keys/server_kyber.pub)
+fi
+if [ -z "$SERVER_DILITHIUM_PUB" ] && [ -f demo/keys/server_dilithium.pub ]; then
+    echo "[*] Auto-discovered server Dilithium key..."
+    SERVER_DILITHIUM_PUB=$(cat demo/keys/server_dilithium.pub)
+fi
+
+# Correct-length placeholders (Kyber=2368 hex, Dilithium=2624 hex)
+ZERO_KYBER=$(printf '0%.0s' {1..2368})
+ZERO_DIL=$(printf '0%.0s' {1..2624})
+
+S_KYBER_PUB=${SERVER_KYBER_PUB:-$ZERO_KYBER}
+S_DIL_PUB=${SERVER_DILITHIUM_PUB:-$ZERO_DIL}
+
+# Clean the keys
+S_KYBER_PUB=$(echo "$S_KYBER_PUB" | tr -d '\r\n ')
+S_DIL_PUB=$(echo "$S_DIL_PUB" | tr -d '\r\n ')
+
+S_KYBER_PUB=$(clean_hex "$S_KYBER_PUB" 2368)
+S_DIL_PUB=$(clean_hex "$S_DIL_PUB" 2624)
 
 UAPI_CONF="set=1
 private_key=$C_KYBER_PRIV
@@ -96,3 +127,6 @@ echo "WSL2 eth0 IP: $(ip addr show eth0 | grep 'inet ' | awk '{print $2}' | cut 
 echo "------------------------------------------------"
 echo "To connect to server with actual keys, run:"
 echo "SERVER_IP=<ip> SERVER_KYBER_PUB=<key> SERVER_DILITHIUM_PUB=<key> ./demo/setup_client_wsl.sh"
+echo ""
+echo "[*] Tailing logs (Press Ctrl+C to stop script, daemon will remain running)..."
+tail -f demo/wireguard-go-client.log

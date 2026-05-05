@@ -1,222 +1,334 @@
-# Task: PQC WireGuard-Go Demonstration Setup
+# Task: Tauri GUI Dashboard for PQC WireGuard-Go Demo
 
 ## Context
 
-This is a working implementation of WireGuard-Go with the standard Noise_IKpsk2 handshake replaced by a post-quantum hybrid scheme using **ML-KEM-768 (Kyber) + Dilithium Mode2** from Cloudflare's CIRCL library. The integration is complete and all tests pass.
+This task builds a desktop GUI dashboard using **Tauri v2** that wraps the PQC WireGuard-Go demo. The Go binary (`wireguard-go`) is already built and working. The `[PQC]` log statements, benchmark binary, and setup scripts are already in place from `Task.md`.
 
-Your job is to set up a two-machine demonstration of this implementation and add visibility tooling. You are **not** here to redesign, refactor, or make architectural decisions. Read the codebase first, understand what exists, then act only within the scope defined below.
+This GUI runs on the **WSL2 Arch Linux** instance on the Windows 11 laptop (client side). WSLg handles rendering — no display server setup needed.
 
----
-
-## Pre-Task: Codebase Analysis (Do This First)
-
-Before writing a single line of code or running any command:
-
-1. Read the entire handshake implementation — identify where ML-KEM encapsulation/decapsulation happens and where Dilithium sign/verify is called.
-2. Identify the TUN interface setup and how peers are configured.
-3. Identify the existing test files and what they cover.
-4. Map the packet flow: initiator → responder, key agreement, session key derivation (HKDF).
-5. Note all struct definitions that replaced the original Noise structs.
-
-**Do not proceed to any implementation step until you have completed this analysis and can answer:**
-- Where exactly in the code does the PQC handshake begin and end?
-- What is the wire format of the handshake messages (sizes, field order)?
-- How is the session key derived and where is it handed off to the data path?
-
-If anything is ambiguous, **stop and ask** rather than assuming.
+You are building a frontend-heavy app. The Rust backend is minimal — it only spawns processes and pipes stdout. Do not over-engineer the Rust side.
 
 ---
 
-## Scope of Work
+## Pre-Task: Read Before You Build
 
-### 1. Stdout Handshake Logs
+1. Read `demo/setup_client_wsl.sh` to understand how the tunnel is started and torn down.
+2. Read the `[PQC]` log format from the Go source — you will parse these lines in the frontend.
+3. Read `bench_handshake_test.go` to understand how to invoke the benchmark and what its stdout looks like.
+4. Read `docs/pqc_wire_format.md` for the wire format reference panel content.
 
-Add structured log output at the following events. Use a consistent prefix `[PQC]` so logs are easy to grep.
-
-**Initiator side:**
-```
-[PQC] Handshake initiated — peer: <peer_public_key_hex_prefix_8chars>
-[PQC] ML-KEM-768 encapsulation complete — ciphertext size: <N> bytes
-[PQC] Dilithium Mode2 signature generated — sig size: <N> bytes
-[PQC] Handshake message 1 sent — total size: <N> bytes
-[PQC] ML-KEM-768 decapsulation complete (response received)
-[PQC] Session key derived via HKDF
-[PQC] Handshake complete — tunnel established
-```
-
-**Responder side:**
-```
-[PQC] Handshake received from peer: <peer_public_key_hex_prefix_8chars>
-[PQC] Dilithium Mode2 signature verified
-[PQC] ML-KEM-768 decapsulation complete — shared secret derived
-[PQC] ML-KEM-768 encapsulation complete (response) — ciphertext size: <N> bytes
-[PQC] Session key derived via HKDF
-[PQC] Handshake complete — tunnel established
-```
-
-**Rules:**
-- Log byte sizes of actual structs/buffers, not hardcoded constants.
-- Use the existing logger in the codebase if one exists. Do not introduce a new logging dependency.
-- Do not log raw key material or shared secret bytes under any circumstances.
+**Do not start writing code until you have read all four.**
 
 ---
 
-### 2. Wireshark-Friendly Packet Structure Notes
+## Stack
 
-Add a file `docs/pqc_wire_format.md` documenting the handshake packet layout exactly as it appears on the wire. Include:
-
-- Message 1 (Initiator → Responder): field name, offset, size in bytes
-- Message 2 (Responder → Initiator): field name, offset, size in bytes
-- Total sizes of each message
-- A note comparing field sizes to standard WireGuard (X25519 ephemeral = 32 bytes vs ML-KEM-768 ciphertext = 1088 bytes, public key = 1184 bytes)
-- UDP port used and how to filter in Wireshark: `udp.port == <port> && udp.length > <threshold>`
-
-Derive all offsets and sizes from the actual code, not from memory or assumptions.
+- **Tauri v2** (latest stable)
+- **Frontend:** React + Vite (TypeScript)
+- **Styling:** Tailwind CSS
+- **Rust backend:** Tauri v2 commands + `tauri-plugin-shell` for process spawning
 
 ---
 
-### 3. Benchmark Timing Output
+## Environment Setup (WSL2 Arch Linux)
 
-Add a standalone benchmark script or Go test (`bench_handshake_test.go` or similar) that:
+The agent must produce a script `demo/setup_tauri_env.sh` that installs all prerequisites. The script must be idempotent.
 
-- Runs the full PQC handshake N times (default N=100) in loopback mode
-- Reports: min, max, mean, p95 latency per handshake in milliseconds
-- Reports: total ML-KEM encapsulation time, total Dilithium sign time (isolated if possible)
-- Prints a comparison note with typical X25519 ECDH time (~0.1ms) so the overhead is contextualized
-
-Output format (stdout, plain text):
-```
-PQC Handshake Benchmark (N=100)
---------------------------------
-Min:    X.XX ms
-Max:    X.XX ms
-Mean:   X.XX ms
-P95:    X.XX ms
-
-ML-KEM-768 encapsulation (isolated): X.XX ms avg
-Dilithium Mode2 sign (isolated):     X.XX ms avg
-
-Reference: X25519 ECDH ~0.10 ms
-PQC overhead vs classical: ~Xx
-```
-
----
-
-### 4. Two-Machine Demo Setup
-
-#### Machine A — Arch Linux (Server / Responder)
-
-Produce a script `demo/setup_server.sh` that:
-
-1. Builds `wireguard-go` from the repo root
-2. Creates a TUN interface (`tun-pqc`) with:
-   - Server tunnel IP: `10.100.0.1/24`
-   - Listen port: `51820`
-3. Adds the client peer (placeholder for client's PQC public key)
-4. Brings the interface up
-5. Prints confirmation: interface name, tunnel IP, listen port
-
-The script must be idempotent — if the interface already exists, tear it down and recreate it.
-
-#### Machine B — Windows (Client / Initiator) via WSL2 Arch Linux
-
-##### Getting Started on WSL2 with Arch Linux
-
-Arch Linux is not in the Microsoft Store — it is installed via the **ArchWSL** launcher. Run the following in PowerShell as Administrator:
-
-```powershell
-# Step 1: Enable WSL2 if not already done
-wsl --install --no-distribution
-# Restart when prompted, then continue below
-
-# Step 2: Download ArchWSL from GitHub releases
-# https://github.com/yuk7/ArchWSL/releases
-# Download Arch.zip, extract it, run Arch.exe once to initialise
-```
-
-After first launch, set up a user inside the Arch WSL2 shell:
 ```bash
-# Set root password
-passwd
+#!/bin/bash
+set -e
 
-# Create a normal user and add to wheel
-useradd -m -G wheel -s /bin/bash <username>
-passwd <username>
+# Rust
+if ! command -v rustc &>/dev/null; then
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+  source "$HOME/.cargo/env"
+fi
 
-# Allow wheel group to use sudo
-EDITOR=nano visudo
-# Uncomment: %wheel ALL=(ALL) ALL
+# Tauri system dependencies (Arch)
+sudo pacman -S --noconfirm --needed \
+  webkit2gtk-4.1 \
+  base-devel \
+  curl \
+  wget \
+  openssl \
+  appmenu-gtk-module \
+  gtk3 \
+  libappindicator-gtk3 \
+  librsvg \
+  libvips
 
-# Set as default user (run this in PowerShell)
-# Arch.exe config --default-user <username>
+# Node.js (via fnm for version management)
+if ! command -v fnm &>/dev/null; then
+  curl -fsSL https://fnm.vercel.app/install | bash
+  source "$HOME/.bashrc"
+fi
+fnm use --install-if-missing 20
+
+# Tauri CLI
+cargo install tauri-cli --version "^2.0" --locked
+
+echo "Tauri environment ready."
 ```
-
-Set WSL2 as the version:
-```powershell
-wsl --set-version Arch 2
-wsl --set-default Arch
-```
-
-**Inside WSL2 Arch**, install Go and build dependencies:
-```bash
-sudo pacman -Syu --noconfirm
-sudo pacman -S --noconfirm go git iproute2 wireguard-tools
-```
-
-**Verify TUN capability** — this must work before proceeding:
-```bash
-sudo ip tuntap add dev tun-test mode tun && echo "TUN OK" && sudo ip tuntap del dev tun-test mode tun
-```
-
-If this fails with "Operation not permitted", add the following to `%USERPROFILE%\.wslconfig` on Windows and restart WSL (`wsl --shutdown`):
-```ini
-[wsl2]
-kernelCommandLine = net.ifnames=0
-```
-
-> **Note:** WSL2 shares the Windows host network via NAT. The Arch machine cannot reach the WSL2 instance using `localhost` — use the WSL2 eth0 IP instead. Run `ip addr show eth0` inside WSL2 to find it. You will need to give this IP to the server when configuring the peer endpoint on the Arch side.
-
-Produce a script `demo/setup_client_wsl.sh` that:
-
-1. Builds `wireguard-go` from the repo root
-2. Creates a TUN interface (`tun-pqc`) with:
-   - Client tunnel IP: `10.100.0.2/24`
-3. Configures the server peer:
-   - Server endpoint: `<ARCH_MACHINE_IP>:51820` (placeholder)
-   - Allowed IPs: `10.100.0.1/32`
-   - Placeholder for server's PQC public key
-4. Brings the interface up
-5. Prints the WSL2 eth0 IP so the user knows what to give the server
 
 ---
 
-### 5. Demo Verification Steps
+## Project Structure
 
-After both scripts run successfully, the agent must verify and document:
+Scaffold a new Tauri project at `demo/pqc-dashboard/`:
 
-1. `ping 10.100.0.1` from WSL2 client — expect response
-2. `ping 10.100.0.2` from Arch server — expect response
-3. Confirm `[PQC] Handshake complete` appears in stdout on both sides
-4. Confirm handshake message sizes in logs match the wire format doc
+```
+demo/pqc-dashboard/
+├── src-tauri/
+│   ├── src/
+│   │   └── main.rs        # Tauri commands
+│   ├── Cargo.toml
+│   └── tauri.conf.json
+├── src/
+│   ├── App.tsx
+│   ├── main.tsx
+│   ├── components/
+│   │   ├── LogStream.tsx
+│   │   ├── TunnelStatus.tsx
+│   │   ├── BenchmarkPanel.tsx
+│   │   ├── WireFormatPanel.tsx
+│   │   └── TunnelControls.tsx
+│   └── index.css
+├── index.html
+├── vite.config.ts
+├── tailwind.config.js
+└── package.json
+```
 
-Document these steps in `demo/README.md` with exact commands and expected output.
+---
+
+## Rust Backend (`src-tauri/src/main.rs`)
+
+Keep this minimal. Implement the following Tauri commands:
+
+### Commands
+
+#### `start_tunnel(role: String) -> Result<(), String>`
+- `role` is either `"server"` or `"client"`
+- Spawns the appropriate setup script (`setup_server.sh` or `setup_client_wsl.sh`) as a child process
+- Streams stdout line-by-line to the frontend via Tauri event: `pqc://log`
+- Stores the child process handle in a `Mutex<Option<Child>>` managed state
+
+#### `stop_tunnel() -> Result<(), String>`
+- Kills the child process if running
+- Runs `sudo ip link delete tun-pqc` to tear down the interface
+- Emits event `pqc://status` with payload `"disconnected"`
+
+#### `run_benchmark() -> Result<String, String>`
+- Runs the benchmark binary/test with `go test -run=^$ -bench=BenchmarkHandshake -benchtime=100x`
+- Captures full stdout
+- Returns it as a String to the frontend (not streamed, just returned)
+
+#### `get_tunnel_status() -> String`
+- Checks if `tun-pqc` interface exists via `ip link show tun-pqc`
+- Returns `"connected"` or `"disconnected"`
+
+### Events emitted from Rust to frontend
+
+| Event | Payload | When |
+|---|---|---|
+| `pqc://log` | `{ line: String, timestamp: String }` | Every stdout line from the tunnel process |
+| `pqc://status` | `"connected" \| "disconnected"` | On tunnel start/stop |
+
+### Cargo.toml dependencies
+```toml
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api"] }
+tauri-plugin-shell = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+```
+
+---
+
+## Frontend Components
+
+### Layout
+
+Single-page layout. No routing needed. Use a dark theme — this is a terminal-adjacent tool.
+
+```
+┌─────────────────────────────────────────────────┐
+│  PQC WireGuard Dashboard              [status]  │
+├──────────────┬──────────────────────────────────┤
+│              │                                  │
+│   Controls   │         Live Log Stream          │
+│   (left)     │         (right, scrollable)      │
+│              │                                  │
+├──────────────┴──────────────────────────────────┤
+│         Benchmark Panel                         │
+├─────────────────────────────────────────────────┤
+│         Wire Format Reference                   │
+└─────────────────────────────────────────────────┘
+```
+
+---
+
+### `TunnelControls.tsx`
+
+Buttons and role selector.
+
+**UI elements:**
+- Radio/toggle: `Server` | `Client` — selects the role before starting
+- `Start Tunnel` button — calls `start_tunnel(role)`, disabled if tunnel is already up
+- `Stop Tunnel` button — calls `stop_tunnel()`, disabled if tunnel is not running
+- Displays the WSL2 eth0 IP below the buttons (fetch once on mount via a Tauri command that runs `ip addr show eth0 | grep inet`)
+
+**Behaviour:**
+- On `Start Tunnel` click, immediately set a local `starting` state and disable the button until `pqc://status` fires with `"connected"` or the first `[PQC] Handshake complete` log line is received
+- On `Stop Tunnel` click, call `stop_tunnel()` and reset status
+
+---
+
+### `TunnelStatus.tsx`
+
+A status indicator shown in the top-right header.
+
+- Green pulsing dot + "Connected" when tunnel is up
+- Grey dot + "Disconnected" when down
+- Yellow dot + "Starting..." during the in-between state
+- Listens to `pqc://status` event via `listen()` from `@tauri-apps/api/event`
+
+---
+
+### `LogStream.tsx`
+
+Live scrolling log panel.
+
+**Behaviour:**
+- Listens to `pqc://log` events
+- Appends each line to a list (cap at last 500 lines to avoid memory growth)
+- Auto-scrolls to bottom on new lines unless the user has manually scrolled up
+- Colour-codes lines:
+  - Lines containing `[PQC]` → cyan
+  - Lines containing `error` or `Error` → red
+  - Lines containing `Handshake complete` → green bold
+  - All other lines → default text colour
+- `Clear` button to wipe the log
+- `Copy` button to copy all visible logs to clipboard
+
+---
+
+### `BenchmarkPanel.tsx`
+
+Trigger and display benchmark results.
+
+**UI elements:**
+- `Run Benchmark` button — calls `run_benchmark()`, shows a spinner while running
+- Results display area — parses and shows the benchmark stdout in a structured way:
+
+```
+┌─ Handshake Benchmark (N=100) ────────────────┐
+│  Min     X.XX ms                             │
+│  Max     X.XX ms                             │
+│  Mean    X.XX ms                             │
+│  P95     X.XX ms                             │
+│                                              │
+│  ML-KEM-768 encapsulation   X.XX ms avg      │
+│  Dilithium Mode2 sign       X.XX ms avg      │
+│                                              │
+│  vs X25519 ECDH (~0.10 ms): ~Xx overhead     │
+└──────────────────────────────────────────────┘
+```
+
+- Parse the benchmark stdout string in the frontend using simple line splitting — do not use regex if avoidable
+- If the benchmark hasn't been run yet, show: "No results yet. Click Run Benchmark."
+- Disable the button while a benchmark is in progress
+
+---
+
+### `WireFormatPanel.tsx`
+
+Static reference panel. Content is derived from `docs/pqc_wire_format.md`.
+
+**UI elements:**
+- Two collapsible sections: "Message 1 (Initiator → Responder)" and "Message 2 (Responder → Initiator)"
+- Each section shows a table: Field | Offset | Size (bytes)
+- A highlighted callout box:
+  > Standard WireGuard ephemeral key: **32 bytes** (X25519)
+  > ML-KEM-768 public key: **1184 bytes** | ciphertext: **1088 bytes**
+- Wireshark filter string in a copyable code block:
+  ```
+  udp.port == 51820 && udp.length > 1100
+  ```
+- A `Copy Filter` button next to the filter string
+
+**Note to agent:** Hardcode the wire format table values derived from `docs/pqc_wire_format.md`. Do not attempt to read the file at runtime.
+
+---
+
+## tauri.conf.json Requirements
+
+```json
+{
+  "productName": "PQC WireGuard Dashboard",
+  "version": "0.1.0",
+  "bundle": {
+    "active": false
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "PQC WireGuard Dashboard",
+        "width": 1100,
+        "height": 750,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  }
+}
+```
+
+Set `bundle.active` to false — no need to package an installer for a demo.
+
+---
+
+## Running the App
+
+The agent must produce a script `demo/run_dashboard.sh`:
+
+```bash
+#!/bin/bash
+set -e
+source "$HOME/.cargo/env"
+source "$HOME/.bashrc"
+cd "$(dirname "$0")/pqc-dashboard"
+cargo tauri dev
+```
+
+Running this script is all the user needs to do to launch the dashboard.
 
 ---
 
 ## Constraints
 
-- **Do not refactor any existing code** outside of adding the log statements specified above.
-- **Do not change the handshake logic, key derivation, or packet format.**
-- **Do not introduce new dependencies** beyond what is already in `go.mod`.
-- If the benchmark requires mocking the network, use the existing test infrastructure patterns already in the codebase.
-- All scripts must be POSIX shell compatible (no bash-isms beyond `#!/bin/bash`).
-- If any step requires a decision not covered here, **stop and ask** before proceeding.
+- Do not add any backend logic beyond the four commands specified. The Rust side is a thin shell.
+- Do not use any charting libraries — the benchmark output is text, display it as text.
+- Do not use any CSS frameworks other than Tailwind.
+- Do not use React Router or any state management library (Zustand, Redux, etc.) — `useState` and `useEffect` are sufficient.
+- The app must work entirely offline — no CDN imports in the final build.
+- If the tunnel process exits unexpectedly, emit `pqc://status` with `"disconnected"` and log a red error line: `[Dashboard] Tunnel process exited unexpectedly`.
+- If any step requires a decision not covered here, stop and ask.
 
 ---
 
 ## Deliverables Checklist
 
-- [x] `[PQC]` log statements added at all specified handshake events
-- [x] `docs/pqc_wire_format.md` with accurate offsets derived from code
-- [x] `demo/setup_client_wsl.sh` for WSL2 Ubuntu (and setup_server.sh)
-- [x] `demo/README.md` with verification steps and expected output
+- [x] `demo/setup_tauri_env.sh` — installs Rust, Tauri deps, Node via fnm
+- [x] `demo/pqc-dashboard/` — full scaffolded Tauri + React project
+- [x] `src-tauri/src/main.rs` — four commands + two events implemented
+- [x] `src/components/TunnelControls.tsx` — role selector, start/stop buttons, eth0 IP display
+- [x] `src/components/TunnelStatus.tsx` — live status indicator
+- [x] `src/components/LogStream.tsx` — colour-coded live log with clear/copy
+- [x] `src/components/BenchmarkPanel.tsx` — trigger + structured results display
+- [x] `src/components/WireFormatPanel.tsx` — collapsible tables + Wireshark filter
+- [x] `demo/run_dashboard.sh` — single command to launch the app
