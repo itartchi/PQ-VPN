@@ -25,12 +25,9 @@ if [ ! -f demo/keys/server_kyber.priv ]; then
     grep DILITHIUM_PUBLIC demo/keys/server_keys.env | cut -d= -f2 > demo/keys/server_dilithium.pub
 fi
 
-# Function to clean and pad/truncate hex strings to exact length
 clean_hex() {
     local val=$(echo "$1" | tr -d '\r\n[:space:]' | tr -cd '[:xdigit:]')
     local len=$2
-    # Ensure it's exactly the right length by padding with zeros if too short
-    # or truncating if too long (though it shouldn't be)
     printf "%-${len}.${len}s" "$val" | tr ' ' '0'
 }
 
@@ -48,7 +45,6 @@ sudo mkdir -p /var/run/wireguard
 
 echo "[*] Creating interface $INTERFACE..."
 export LOG_LEVEL=verbose
-# Run in foreground and background it so we can capture logs
 sudo -E "$BINARY" -f "$INTERFACE" > demo/wireguard-go.log 2>&1 &
 WG_PID=$!
 
@@ -58,7 +54,6 @@ for i in {1..10}; do
     if [ -S "/var/run/wireguard/$INTERFACE.sock" ]; then
         break
     fi
-    # Check if process is still running
     if ! kill -0 $WG_PID 2>/dev/null; then
         echo "[!] Error: wireguard-go exited prematurely."
         cat demo/wireguard-go.log
@@ -69,16 +64,12 @@ done
 
 if [ ! -S "/var/run/wireguard/$INTERFACE.sock" ]; then
     echo "[!] Error: Socket /var/run/wireguard/$INTERFACE.sock was not created."
-    echo "[!] Check if wireguard-go is running: ps aux | grep wireguard-go"
     exit 1
 fi
 
 echo "[*] Configuring interface $INTERFACE..."
 
-# Server placeholders
-S_IP=${SERVER_IP:-"127.0.0.1"}
-
-# Auto-discover client keys if they exist in the shared folder
+# Auto-discover client keys if they exist
 if [ -z "$CLIENT_KYBER_PUB" ] && [ -f demo/keys/client_kyber.pub ]; then
     echo "[*] Auto-discovered client Kyber key..."
     CLIENT_KYBER_PUB=$(cat demo/keys/client_kyber.pub)
@@ -88,16 +79,11 @@ if [ -z "$CLIENT_DILITHIUM_PUB" ] && [ -f demo/keys/client_dilithium.pub ]; then
     CLIENT_DILITHIUM_PUB=$(cat demo/keys/client_dilithium.pub)
 fi
 
-# Correct-length placeholders (Kyber=2368 hex, Dilithium=2624 hex)
 ZERO_KYBER=$(printf '0%.0s' {1..2368})
 ZERO_DIL=$(printf '0%.0s' {1..2624})
 
 C_KYBER_PUB=${CLIENT_KYBER_PUB:-$ZERO_KYBER}
 C_DIL_PUB=${CLIENT_DILITHIUM_PUB:-$ZERO_DIL}
-
-# Clean the keys
-C_KYBER_PUB=$(echo "$C_KYBER_PUB" | tr -d '\r\n ')
-C_DIL_PUB=$(echo "$C_DIL_PUB" | tr -d '\r\n ')
 
 C_KYBER_PUB=$(clean_hex "$C_KYBER_PUB" 2368)
 C_DIL_PUB=$(clean_hex "$C_DIL_PUB" 2624)
@@ -109,12 +95,10 @@ listen_port=$PORT
 public_key=$C_KYBER_PUB
 dilithium_public_key=$C_DIL_PUB
 allowed_ip=10.100.0.2/32
-
 "
 
-# Send config — pipe via stdin so the exact byte stream (incl. blank-line
-# terminator) reaches the UAPI socket without shell argument quoting issues.
-printf '%s' "$UAPI_CONF" | sudo go run demo/tools/uapi/main.go "/var/run/wireguard/$INTERFACE.sock"
+echo "[*] Sending UAPI config to /var/run/wireguard/$INTERFACE.sock..."
+printf "%s\n\n" "$UAPI_CONF" | sudo go run demo/tools/uapi/main.go "/var/run/wireguard/$INTERFACE.sock"
 
 echo "[*] Bringing interface $INTERFACE up..."
 sudo ip address add "$IP" dev "$INTERFACE"

@@ -1,0 +1,15 @@
+[interface]
+name = "tun-pqc"
+address = "10.100.0.1/24"
+listen_port = 51820
+mtu = 1420
+kyber_private_key_file = "demo/keys/server_kyber.priv"
+dilithium_private_key_file = "demo/keys/server_dilithium.priv"
+
+[[peer]]
+name = "client-wsl2"
+kyber_public_key_file = "demo/keys/client_kyber.pub"
+dilithium_public_key_file = "demo/keys/client_dilithium.pub"
+allowed_ips = ["10.100.0.2/32"]
+endpoint = "192.168.0.x:51820"
+persistent_keepalive = 0

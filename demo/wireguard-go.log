@@ -7,77 +7,364 @@
 │         https://www.wireguard.com/install/           │
 │                                                      │
 └──────────────────────────────────────────────────────┘
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Starting wireguard-go version 0.0.20250522
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 1 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 1 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 1 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Device started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 2 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 2 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 2 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 3 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 3 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 4 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 4 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 11 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 4 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 5 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 15 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 UAPI listener started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 6 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 13 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 6 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 8 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 9 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 13 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 10 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 14 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 5 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 7 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 13 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 11 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 9 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 12 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 15 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 14 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 16 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 9 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 10 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 10 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 14 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 6 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 12 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 7 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 7 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 8 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 8 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 11 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 12 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: TUN reader - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 15 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 16 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 16 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: event worker - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Interface up requested
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 5 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 3 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 UDP bind has been updated
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: receive incoming v4 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Interface state was Down, requested Up, now Up
-DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: receive incoming v6 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 UAPI: Updating private key
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 UAPI: Updating dilithium private key
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 UAPI: Updating listen port
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 Routine: receive incoming v4 - stopped
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 Routine: receive incoming v6 - stopped
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 UDP bind has been updated
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 Routine: receive incoming v4 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 peer(AGQY…sZfw) - UAPI: Created
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 Routine: receive incoming v6 - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 peer(AGQY…sZfw) - UAPI: Adding allowedip
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 peer(AGQY…sZfw) - Starting
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 peer(AGQY…sZfw) - Routine: sequential receiver - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 peer(AGQY…sZfw) - Routine: sequential sender - started
-DEBUG: (tun-pqc) 2026/05/05 10:32:45 Interface up requested
-ERROR: (tun-pqc) 2026/05/05 10:33:09 invalid UAPI operation: 1
-ERROR: (tun-pqc) 2026/05/05 10:33:29 invalid UAPI operation: 
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Starting wireguard-go version 0.0.20250522
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Device started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 UAPI listener started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 9 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 1 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 1 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 1 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 2 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 2 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 2 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 3 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 3 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 3 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 4 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 14 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 4 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 5 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 4 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 14 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 5 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 5 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 6 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 14 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 6 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 6 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 9 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 7 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 7 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 7 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 8 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 10 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 8 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 9 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 15 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 12 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 10 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 13 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 10 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: event worker - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Interface up requested
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 8 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 16 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 15 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 15 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 16 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 16 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: TUN reader - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 UDP bind has been updated
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Interface state was Down, requested Up, now Up
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: receive incoming v6 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 11 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 11 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: receive incoming v4 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: handshake worker 11 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 12 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 12 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: encryption worker 13 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:33 Routine: decryption worker 13 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 UAPI: Updating private key
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 UAPI: Updating dilithium private key
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 UAPI: Updating listen port
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 Routine: receive incoming v4 - stopped
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 Routine: receive incoming v6 - stopped
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 UDP bind has been updated
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 Routine: receive incoming v4 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 peer(AGQY…sZfw) - UAPI: Created
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 Routine: receive incoming v6 - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 peer(AGQY…sZfw) - UAPI: Adding allowedip
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 peer(AGQY…sZfw) - Starting
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 peer(AGQY…sZfw) - Routine: sequential sender - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 peer(AGQY…sZfw) - Routine: sequential receiver - started
+DEBUG: (tun-pqc) 2026/05/05 15:27:34 Interface up requested
+DEBUG: (tun-pqc) 2026/05/05 15:28:08 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:28:08 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:28:08 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:08 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:08 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:28:08 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:28:13 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:28:13 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:28:13 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:13 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:13 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:28:13 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:28:18 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 2)
+DEBUG: (tun-pqc) 2026/05/05 15:28:18 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:28:18 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:28:18 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:18 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:18 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:28:18 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:28:20 peer(AGQY…sZfw) - UAPI: Adding allowedip
+DEBUG: (tun-pqc) 2026/05/05 15:28:23 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 2)
+DEBUG: (tun-pqc) 2026/05/05 15:28:23 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:28:23 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:28:23 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:23 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:23 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:28:23 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:28:29 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 2)
+DEBUG: (tun-pqc) 2026/05/05 15:28:29 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:28:29 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:28:29 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:29 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:29 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:28:29 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:28:34 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 2)
+DEBUG: (tun-pqc) 2026/05/05 15:28:34 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:28:34 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:28:34 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:34 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:34 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:28:34 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:28:39 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 2)
+DEBUG: (tun-pqc) 2026/05/05 15:28:39 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:28:39 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:28:39 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:39 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:39 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:28:39 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:28:44 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 2)
+DEBUG: (tun-pqc) 2026/05/05 15:28:44 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:28:44 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:28:44 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:44 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:44 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:28:44 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:28:50 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 3)
+DEBUG: (tun-pqc) 2026/05/05 15:28:50 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:28:50 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:28:50 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:50 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:50 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:28:50 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:28:55 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 4)
+DEBUG: (tun-pqc) 2026/05/05 15:28:55 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:28:55 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:28:55 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:55 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:28:55 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:28:55 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:29:00 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 5)
+DEBUG: (tun-pqc) 2026/05/05 15:29:00 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:29:00 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:29:00 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:00 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:00 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:29:00 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:29:05 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 6)
+DEBUG: (tun-pqc) 2026/05/05 15:29:05 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:29:05 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:29:05 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:05 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:05 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:29:05 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:29:10 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 7)
+DEBUG: (tun-pqc) 2026/05/05 15:29:10 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:29:10 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:29:10 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:10 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:10 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:29:10 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:29:15 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 8)
+DEBUG: (tun-pqc) 2026/05/05 15:29:15 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:29:15 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:29:15 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:15 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:15 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:29:15 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:29:20 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 9)
+DEBUG: (tun-pqc) 2026/05/05 15:29:20 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:29:20 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:29:20 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:20 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:20 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:29:20 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:29:26 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 10)
+DEBUG: (tun-pqc) 2026/05/05 15:29:26 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:29:26 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:29:26 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:26 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:26 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:29:26 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:29:27 peer(AGQY…sZfw) - UAPI: Adding allowedip
+DEBUG: (tun-pqc) 2026/05/05 15:29:31 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 2)
+DEBUG: (tun-pqc) 2026/05/05 15:29:31 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:29:31 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:29:31 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:31 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:31 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:29:31 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:29:36 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 3)
+DEBUG: (tun-pqc) 2026/05/05 15:29:36 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:29:36 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:29:36 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:36 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:36 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:29:36 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:29:41 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 2)
+DEBUG: (tun-pqc) 2026/05/05 15:29:41 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:29:41 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:29:41 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:41 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:41 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:29:41 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:29:46 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 2)
+DEBUG: (tun-pqc) 2026/05/05 15:29:46 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:29:46 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:29:46 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:46 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:46 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:29:46 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:29:51 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 2)
+DEBUG: (tun-pqc) 2026/05/05 15:29:51 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:29:51 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:29:51 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:51 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:51 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:29:51 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:29:57 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 3)
+DEBUG: (tun-pqc) 2026/05/05 15:29:57 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:29:57 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:29:57 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:57 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:29:57 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:29:57 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:30:02 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 4)
+DEBUG: (tun-pqc) 2026/05/05 15:30:02 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:30:02 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:30:02 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:02 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:02 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:30:02 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:30:07 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 5)
+DEBUG: (tun-pqc) 2026/05/05 15:30:07 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:30:07 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:30:07 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:07 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:07 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:30:07 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:30:12 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 6)
+DEBUG: (tun-pqc) 2026/05/05 15:30:12 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:30:12 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:30:12 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:12 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:12 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:30:12 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:30:18 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 7)
+DEBUG: (tun-pqc) 2026/05/05 15:30:18 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:30:18 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:30:18 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:18 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:18 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:30:18 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:30:23 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 8)
+DEBUG: (tun-pqc) 2026/05/05 15:30:23 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:30:23 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:30:23 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:23 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:23 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:30:23 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:30:28 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 9)
+DEBUG: (tun-pqc) 2026/05/05 15:30:28 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:30:28 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:30:28 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:28 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:28 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:30:28 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:30:33 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 10)
+DEBUG: (tun-pqc) 2026/05/05 15:30:33 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:30:33 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:30:33 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:33 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:33 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:30:33 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:30:38 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 11)
+DEBUG: (tun-pqc) 2026/05/05 15:30:38 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:30:38 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:30:38 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:38 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:38 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:30:38 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:30:44 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 12)
+DEBUG: (tun-pqc) 2026/05/05 15:30:44 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:30:44 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:30:44 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:44 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:44 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:30:44 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:30:49 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 13)
+DEBUG: (tun-pqc) 2026/05/05 15:30:49 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:30:49 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:30:49 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:49 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:49 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:30:49 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:30:54 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 14)
+DEBUG: (tun-pqc) 2026/05/05 15:30:54 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:30:54 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:30:54 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:54 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:54 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:30:54 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:30:59 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 15)
+DEBUG: (tun-pqc) 2026/05/05 15:30:59 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:30:59 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:30:59 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:59 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:30:59 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:30:59 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:31:04 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 16)
+DEBUG: (tun-pqc) 2026/05/05 15:31:04 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:31:04 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:31:04 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:31:04 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:31:04 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:31:04 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:31:09 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 17)
+DEBUG: (tun-pqc) 2026/05/05 15:31:09 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:31:09 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:31:09 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:31:09 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:31:09 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:31:09 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:31:15 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 18)
+DEBUG: (tun-pqc) 2026/05/05 15:31:15 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:31:15 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:31:15 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:31:15 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:31:15 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:31:15 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:31:20 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 19)
+DEBUG: (tun-pqc) 2026/05/05 15:31:20 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:31:20 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:31:20 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:31:20 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:31:20 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:31:20 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:31:25 peer(AGQY…sZfw) - Handshake did not complete after 5 seconds, retrying (try 20)
+DEBUG: (tun-pqc) 2026/05/05 15:31:25 peer(AGQY…sZfw) - Sending handshake initiation
+DEBUG: (tun-pqc) 2026/05/05 15:31:25 [PQC] Handshake initiated — peer: 006418fa
+DEBUG: (tun-pqc) 2026/05/05 15:31:25 [PQC] ML-KEM-768 encapsulation complete — ciphertext size: 1088 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:31:25 [PQC] Dilithium Mode2 signature generated — sig size: 2420 bytes
+DEBUG: (tun-pqc) 2026/05/05 15:31:25 [PQC] Handshake message 1 sent — total size: 5944 bytes
+ERROR: (tun-pqc) 2026/05/05 15:31:25 peer(AGQY…sZfw) - Failed to send handshake initiation: no known endpoint for peer
+DEBUG: (tun-pqc) 2026/05/05 15:31:30 peer(AGQY…sZfw) - Handshake did not complete after 20 attempts, giving up
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 Device closing
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 Routine: event worker - stopped
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 Routine: TUN reader - stopped
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 Routine: receive incoming v4 - stopped
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 Routine: receive incoming v6 - stopped
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 peer(AGQY…sZfw) - Stopping
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 peer(AGQY…sZfw) - Routine: sequential sender - stopped
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 peer(AGQY…sZfw) - Routine: sequential receiver - stopped
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 Device closed
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 Shutting down
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 Routine: decryption worker 1 - stopped
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 Routine: handshake worker 1 - stopped
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 Routine: decryption worker 11 - stopped
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 Routine: decryption worker 13 - stopped
+DEBUG: (tun-pqc) 2026/05/05 15:31:45 Routine: decryption worker 12 - stopped

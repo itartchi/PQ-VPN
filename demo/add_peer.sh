@@ -8,7 +8,6 @@ if [ "$#" -ne 3 ]; then
     exit 1
 fi
 
-# Function to clean and pad/truncate hex strings to exact length
 clean_hex() {
     local val=$(echo "$1" | tr -d '\r\n[:space:]' | tr -cd '[:xdigit:]')
     local len=$2
@@ -18,6 +17,7 @@ clean_hex() {
 KYBER_PUB=$(clean_hex "$1" 2368)
 DIL_PUB=$(clean_hex "$2" 2624)
 ALLOWED_IP=$3
+
 INTERFACE="tun-pqc"
 SOCKET="/var/run/wireguard/$INTERFACE.sock"
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -27,18 +27,12 @@ if [ ! -S "$SOCKET" ]; then
     exit 1
 fi
 
-# Prepare UAPI configuration for adding a peer
-# We do NOT use 'set=1' here because that replaces the whole config.
-# Omitting 'set=1' performs an incremental update.
-UAPI_CONF="public_key=$KYBER_PUB
+UAPI_CONF="set=1
+public_key=$KYBER_PUB
 dilithium_public_key=$DIL_PUB
 allowed_ip=$ALLOWED_IP
 "
 
 echo "[*] Adding peer $ALLOWED_IP to $INTERFACE..."
-# Use the same uapi tool to send the config
-sudo go run "$REPO_ROOT/demo/tools/uapi/main.go" "$SOCKET" "$UAPI_CONF
-"
-
+printf "%s\n\n" "$UAPI_CONF" | sudo go run "$REPO_ROOT/demo/tools/uapi/main.go" "$SOCKET"
 echo "[+] Peer added successfully."
-echo "[PQC] Added peer $ALLOWED_IP with Kyber Pub: ${KYBER_PUB:0:16}..." >> "$REPO_ROOT/demo/wireguard-go.log"
