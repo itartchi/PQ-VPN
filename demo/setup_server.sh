@@ -25,8 +25,17 @@ if [ ! -f demo/keys/server_kyber.priv ]; then
     grep DILITHIUM_PUBLIC demo/keys/server_keys.env | cut -d= -f2 > demo/keys/server_dilithium.pub
 fi
 
-S_KYBER_PRIV=$(cat demo/keys/server_kyber.priv)
-S_DIL_PRIV=$(cat demo/keys/server_dilithium.priv)
+# Function to clean and pad/truncate hex strings to exact length
+clean_hex() {
+    local val=$(echo "$1" | tr -d '\r\n[:space:]' | tr -cd '[:xdigit:]')
+    local len=$2
+    # Ensure it's exactly the right length by padding with zeros if too short
+    # or truncating if too long (though it shouldn't be)
+    printf "%-${len}.${len}s" "$val" | tr ' ' '0'
+}
+
+S_KYBER_PRIV=$(clean_hex "$(cat demo/keys/server_kyber.priv)" 4800)
+S_DIL_PRIV=$(clean_hex "$(cat demo/keys/server_dilithium.priv)" 5056)
 
 # Idempotency: teardown existing interface
 if ip link show "$INTERFACE" >/dev/null 2>&1; then
@@ -79,8 +88,19 @@ if [ -z "$CLIENT_DILITHIUM_PUB" ] && [ -f demo/keys/client_dilithium.pub ]; then
     CLIENT_DILITHIUM_PUB=$(cat demo/keys/client_dilithium.pub)
 fi
 
-C_KYBER_PUB=${CLIENT_KYBER_PUB:-"0000000000000000000000000000000000000000000000000000000000000000"}
-C_DIL_PUB=${CLIENT_DIL_PUB:-"0000000000000000000000000000000000000000000000000000000000000000"}
+# Correct-length placeholders (Kyber=2368 hex, Dilithium=2624 hex)
+ZERO_KYBER=$(printf '0%.0s' {1..2368})
+ZERO_DIL=$(printf '0%.0s' {1..2624})
+
+C_KYBER_PUB=${CLIENT_KYBER_PUB:-$ZERO_KYBER}
+C_DIL_PUB=${CLIENT_DILITHIUM_PUB:-$ZERO_DIL}
+
+# Clean the keys
+C_KYBER_PUB=$(echo "$C_KYBER_PUB" | tr -d '\r\n ')
+C_DIL_PUB=$(echo "$C_DIL_PUB" | tr -d '\r\n ')
+
+C_KYBER_PUB=$(clean_hex "$C_KYBER_PUB" 2368)
+C_DIL_PUB=$(clean_hex "$C_DIL_PUB" 2624)
 
 UAPI_CONF="set=1
 private_key=$S_KYBER_PRIV

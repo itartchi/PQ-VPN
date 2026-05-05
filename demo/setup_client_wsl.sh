@@ -24,8 +24,17 @@ if [ ! -f demo/keys/client_kyber.priv ]; then
     grep DILITHIUM_PUBLIC demo/keys/client_keys.env | cut -d= -f2 > demo/keys/client_dilithium.pub
 fi
 
-C_KYBER_PRIV=$(cat demo/keys/client_kyber.priv)
-C_DIL_PRIV=$(cat demo/keys/client_dilithium.priv)
+# Function to clean and pad/truncate hex strings to exact length
+clean_hex() {
+    local val=$(echo "$1" | tr -d '\r\n[:space:]' | tr -cd '[:xdigit:]')
+    local len=$2
+    # Ensure it's exactly the right length by padding with zeros if too short
+    # or truncating if too long (though it shouldn't be)
+    printf "%-${len}.${len}s" "$val" | tr ' ' '0'
+}
+
+C_KYBER_PRIV=$(clean_hex "$(cat demo/keys/client_kyber.priv)" 4800)
+C_DIL_PRIV=$(clean_hex "$(cat demo/keys/client_dilithium.priv)" 5056)
 
 # Idempotency: teardown existing interface
 if ip link show "$INTERFACE" >/dev/null 2>&1; then
@@ -65,8 +74,7 @@ fi
 
 echo "[*] Configuring interface $INTERFACE..."
 
-# Server placeholders
-S_IP=${SERVER_IP:-"127.0.0.1"} # Placeholder for Arch machine IP
+S_IP=${SERVER_IP:-"192.168.0.102"} # Placeholder for Arch machine IP
 
 # Auto-discover server keys if they exist in the shared folder
 if [ -z "$SERVER_KYBER_PUB" ] && [ -f demo/keys/server_kyber.pub ]; then
@@ -78,8 +86,19 @@ if [ -z "$SERVER_DILITHIUM_PUB" ] && [ -f demo/keys/server_dilithium.pub ]; then
     SERVER_DILITHIUM_PUB=$(cat demo/keys/server_dilithium.pub)
 fi
 
-S_KYBER_PUB=${SERVER_KYBER_PUB:-"0000000000000000000000000000000000000000000000000000000000000000"} # Placeholder
-S_DIL_PUB=${SERVER_DIL_PUB:-"0000000000000000000000000000000000000000000000000000000000000000"}   # Placeholder
+# Correct-length placeholders (Kyber=2368 hex, Dilithium=2624 hex)
+ZERO_KYBER=$(printf '0%.0s' {1..2368})
+ZERO_DIL=$(printf '0%.0s' {1..2624})
+
+S_KYBER_PUB=${SERVER_KYBER_PUB:-$ZERO_KYBER}
+S_DIL_PUB=${SERVER_DILITHIUM_PUB:-$ZERO_DIL}
+
+# Clean the keys
+S_KYBER_PUB=$(echo "$S_KYBER_PUB" | tr -d '\r\n ')
+S_DIL_PUB=$(echo "$S_DIL_PUB" | tr -d '\r\n ')
+
+S_KYBER_PUB=$(clean_hex "$S_KYBER_PUB" 2368)
+S_DIL_PUB=$(clean_hex "$S_DIL_PUB" 2624)
 
 UAPI_CONF="set=1
 private_key=$C_KYBER_PRIV

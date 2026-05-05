@@ -8,8 +8,15 @@ if [ "$#" -ne 3 ]; then
     exit 1
 fi
 
-KYBER_PUB=$1
-DIL_PUB=$2
+# Function to clean and pad/truncate hex strings to exact length
+clean_hex() {
+    local val=$(echo "$1" | tr -d '\r\n[:space:]' | tr -cd '[:xdigit:]')
+    local len=$2
+    printf "%-${len}.${len}s" "$val" | tr ' ' '0'
+}
+
+KYBER_PUB=$(clean_hex "$1" 2368)
+DIL_PUB=$(clean_hex "$2" 2624)
 ALLOWED_IP=$3
 INTERFACE="tun-pqc"
 SOCKET="/var/run/wireguard/$INTERFACE.sock"

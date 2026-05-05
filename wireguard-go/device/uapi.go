@@ -208,13 +208,12 @@ func (device *Device) handleDeviceLine(key, value string) error {
 			return ipcErrorf(ipc.IpcErrorInvalid, "failed to set private_key: %w", err)
 		}
 		device.log.Verbosef("UAPI: Updating private key")
-		pub, priv, err := GenerateKyberKeypair()
+		pub, err := DeriveKyberPublicKey(&sk)
 		if err != nil {
-			return ipcErrorf(ipc.IpcErrorInvalid, "failed to generate private_key: %w", err)
+			return ipcErrorf(ipc.IpcErrorInvalid, "failed to derive public_key from private_key: %w", err)
 		}
-		copy(priv[:], sk[:])
 		device.staticIdentity.Lock()
-		device.staticIdentity.kyberPriv = priv
+		device.staticIdentity.kyberPriv = sk
 		device.staticIdentity.kyberPub = pub
 		device.staticIdentity.Unlock()
 		device.cookieChecker.Init(pub[:])
@@ -226,13 +225,12 @@ func (device *Device) handleDeviceLine(key, value string) error {
 			return ipcErrorf(ipc.IpcErrorInvalid, "failed to set dilithium_private_key: %w", err)
 		}
 		device.log.Verbosef("UAPI: Updating dilithium private key")
-		pub, priv, err := GenerateDilithiumKeypair()
+		pub, err := DeriveDilithiumPublicKey(&sk)
 		if err != nil {
-			return ipcErrorf(ipc.IpcErrorInvalid, "failed to generate dilithium_private_key: %w", err)
+			return ipcErrorf(ipc.IpcErrorInvalid, "failed to derive public_key from dilithium_private_key: %w", err)
 		}
-		copy(priv[:], sk[:])
 		device.staticIdentity.Lock()
-		device.staticIdentity.dilithiumPriv = priv
+		device.staticIdentity.dilithiumPriv = sk
 		device.staticIdentity.dilithiumPub = pub
 		device.staticIdentity.Unlock()
 

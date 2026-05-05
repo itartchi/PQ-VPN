@@ -94,6 +94,25 @@ func GenerateKyberKeypair() (KyberPublicKeyBytes, KyberPrivateKeyBytes, error) {
 	return pubBytes, privBytes, nil
 }
 
+// DeriveKyberPublicKey derives the correct ML-KEM-768 public key from an
+// already-loaded private key. Unlike GenerateKyberKeypair, this does not
+// produce a random keypair; it deterministically reconstructs the public key
+// that belongs to sk.
+func DeriveKyberPublicKey(sk *KyberPrivateKeyBytes) (KyberPublicKeyBytes, error) {
+	var pubBytes KyberPublicKeyBytes
+	scheme := kyber768.Scheme()
+	priv, err := scheme.UnmarshalBinaryPrivateKey(sk[:])
+	if err != nil {
+		return pubBytes, err
+	}
+	pubRaw, err := priv.Public().MarshalBinary()
+	if err != nil {
+		return pubBytes, err
+	}
+	copy(pubBytes[:], pubRaw)
+	return pubBytes, nil
+}
+
 func KyberEncapsulate(recipientPub *KyberPublicKeyBytes) ([KyberCiphertextSize]byte, PQSharedSecret, error) {
 	var ct [KyberCiphertextSize]byte
 	var ss PQSharedSecret
@@ -147,6 +166,20 @@ func GenerateDilithiumKeypair() (DilithiumPublicKeyBytes, DilithiumPrivateKeyByt
 	copy(pubBytes[:], pub.Bytes())
 	copy(privBytes[:], priv.Bytes())
 	return pubBytes, privBytes, nil
+}
+
+// DeriveDilithiumPublicKey derives the correct Dilithium mode2 public key from
+// an already-loaded private key. The public key is embedded inside the CIRCL
+// PrivateKey struct, so this is a pure reconstruction with no randomness.
+func DeriveDilithiumPublicKey(sk *DilithiumPrivateKeyBytes) (DilithiumPublicKeyBytes, error) {
+	var pubBytes DilithiumPublicKeyBytes
+	var priv mode2.PrivateKey
+	if err := priv.UnmarshalBinary(sk[:]); err != nil {
+		return pubBytes, err
+	}
+	pub := priv.Public().(*mode2.PublicKey)
+	copy(pubBytes[:], pub.Bytes())
+	return pubBytes, nil
 }
 
 func DilithiumSign(privkey *DilithiumPrivateKeyBytes, msg []byte) (DilithiumSignatureBytes, error) {
