@@ -109,11 +109,12 @@ listen_port=$PORT
 public_key=$C_KYBER_PUB
 dilithium_public_key=$C_DIL_PUB
 allowed_ip=10.100.0.2/32
+
 "
 
-# Send config (must end with double newline for UAPI)
-sudo go run demo/tools/uapi/main.go "/var/run/wireguard/$INTERFACE.sock" "$UAPI_CONF
-"
+# Send config — pipe via stdin so the exact byte stream (incl. blank-line
+# terminator) reaches the UAPI socket without shell argument quoting issues.
+printf '%s' "$UAPI_CONF" | sudo go run demo/tools/uapi/main.go "/var/run/wireguard/$INTERFACE.sock"
 
 echo "[*] Bringing interface $INTERFACE up..."
 sudo ip address add "$IP" dev "$INTERFACE"

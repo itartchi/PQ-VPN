@@ -7,89 +7,77 @@
 │         https://www.wireguard.com/install/           │
 │                                                      │
 └──────────────────────────────────────────────────────┘
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Starting wireguard-go version 0.0.20250522
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Device started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 UAPI listener started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 1 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 1 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 14 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 10 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 10 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 11 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 10 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 1 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 12 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 11 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 11 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 2 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 2 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 2 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 12 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 12 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 3 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 13 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 14 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 14 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 4 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 13 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 15 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 7 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 16 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 8 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 16 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 3 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 13 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 3 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 15 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 15 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 7 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 8 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 7 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 9 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 4 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 9 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 5 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: TUN reader - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: encryption worker 6 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 6 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 5 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: event worker - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Interface up requested
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 4 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 9 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 6 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: decryption worker 5 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 8 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: handshake worker 16 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 UDP bind has been updated
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: receive incoming v6 - started
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Interface state was Down, requested Up, now Up
-DEBUG: (tun-pqc) 2026/05/05 08:46:59 Routine: receive incoming v4 - started
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 UAPI: Updating private key
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 UAPI: Updating dilithium private key
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 UAPI: Updating listen port
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 Routine: receive incoming v4 - stopped
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 Routine: receive incoming v6 - stopped
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 UDP bind has been updated
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 Routine: receive incoming v4 - started
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 Routine: receive incoming v6 - started
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 peer(AGQY…sZfw) - UAPI: Created
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 peer(AGQY…sZfw) - UAPI: Adding allowedip
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 peer(AGQY…sZfw) - Starting
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 peer(AGQY…sZfw) - Routine: sequential receiver - started
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 peer(AGQY…sZfw) - Routine: sequential sender - started
-DEBUG: (tun-pqc) 2026/05/05 08:47:00 Interface up requested
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 Device closing
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 Routine: event worker - stopped
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 Routine: TUN reader - stopped
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 Routine: receive incoming v4 - stopped
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 Routine: receive incoming v6 - stopped
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 peer(AGQY…sZfw) - Stopping
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 peer(AGQY…sZfw) - Routine: sequential sender - stopped
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 peer(AGQY…sZfw) - Routine: sequential receiver - stopped
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 Device closed
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 Shutting down
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 Routine: decryption worker 1 - stopped
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 Routine: decryption worker 5 - stopped
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 Routine: decryption worker 6 - stopped
-DEBUG: (tun-pqc) 2026/05/05 08:53:02 Routine: decryption worker 9 - stopped
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Starting wireguard-go version 0.0.20250522
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 1 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 1 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 1 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Device started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 2 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 2 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 2 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 3 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 3 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 4 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 4 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 11 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 4 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 5 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 15 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 UAPI listener started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 6 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 13 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 6 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 8 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 9 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 13 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 10 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 14 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 5 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 7 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 13 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 11 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 9 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 12 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 15 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 14 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 16 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 9 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 10 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 10 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 14 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 6 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 12 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 7 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 7 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 8 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 8 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: handshake worker 11 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 12 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: TUN reader - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 15 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: decryption worker 16 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 16 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: event worker - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Interface up requested
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 5 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: encryption worker 3 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 UDP bind has been updated
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: receive incoming v4 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Interface state was Down, requested Up, now Up
+DEBUG: (tun-pqc) 2026/05/05 10:32:44 Routine: receive incoming v6 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 UAPI: Updating private key
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 UAPI: Updating dilithium private key
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 UAPI: Updating listen port
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 Routine: receive incoming v4 - stopped
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 Routine: receive incoming v6 - stopped
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 UDP bind has been updated
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 Routine: receive incoming v4 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 peer(AGQY…sZfw) - UAPI: Created
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 Routine: receive incoming v6 - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 peer(AGQY…sZfw) - UAPI: Adding allowedip
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 peer(AGQY…sZfw) - Starting
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 peer(AGQY…sZfw) - Routine: sequential receiver - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 peer(AGQY…sZfw) - Routine: sequential sender - started
+DEBUG: (tun-pqc) 2026/05/05 10:32:45 Interface up requested
+ERROR: (tun-pqc) 2026/05/05 10:33:09 invalid UAPI operation: 1
+ERROR: (tun-pqc) 2026/05/05 10:33:29 invalid UAPI operation: 
